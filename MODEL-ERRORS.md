@@ -49,6 +49,27 @@ Registered before T0. Fill the last column at G5 with entry IDs or "not fired".
 
 Paste the output of `scripts/ledger-check.sh --summary` here at each gate.
 
+**After G3, logged late at 2026-12-03T17:08:13Z (E-043)**
+
+```text
+caught_by doc-check, source-read: 1
+caught_by human-read: 2
+caught_by reviewer: 19
+caught_by runtime: 3
+caught_by sanity: 6
+caught_by source-read: 9
+caught_by test: 4
+class E-API: 2
+class E-FACT: 7
+class E-MEAS: 7
+class E-PROC: 7
+class E-SPEC: 12
+class E-TEST: 9
+cost_min total: 218
+entries: 44
+predicted: 4, unpredicted: 40
+```
+
 ## Entries
 
 E-001 to E-003 come from the planning session that produced `SPEC.md`. The planning model caught them itself when it read the installed sources before writing the spec. They show the format and correct the earlier plan. They are weaker material for the application than an error your own tripwire or review catches.
@@ -592,6 +613,161 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - fix: n/a (processes stopped 14:56:26Z)
 - prevention: diagnostics start the platform binary from require('bare-runtime')() and check with pgrep that nothing they started survives
 - amend: 2026-12-03T14:57:00Z a third orphan of the same kind: scratchpad/uncaught/sig.js (a 1 s interval timer), started 11:11:32Z by sig-check.sh through the launcher, stopped 14:57Z. No other Bare process of this session remains besides the running C probe.
+- amend: 2026-12-03T17:08:13Z correction (E-038): the testnet and seeder orphans ran beside trials 1 to 16 of the C re-run (records built before 14:56:26Z), not ten; the third orphan ran beside trials 1 to 26 (records built before 14:57:00Z). data/C-wan-open.meta.json carries no caveat; README section 9 states it.
+- amend: 2026-12-03T17:08:27Z the amend above says README section 9 states it; section 9 is the human's to write (S13) and does not state it yet.
+
+### E-036 Said the code was only on this machine; the branch was on GitHub
+- when: 2026-12-03T16:41:04Z (T+503)
+- phase: WP5
+- agent: builder, claude-opus-5-5
+- class: E-FACT
+- predicted: no
+- claim: Why it still needs one copy: until your G5 push, the code exists only on this machine. (16:36Z reply that offered a git bundle for the LAN host)
+- truth: origin had l5y-ttfp-build at 2870953 since 16:35:14Z (update by push); the human pushes the branch after each commit, five pushes since 12:20Z. The LAN host could clone it from GitHub; the bundle was not needed.
+- evidence: `git ls-remote origin l5y-ttfp-build` gives 2870953; `git reflog show origin/l5y-ttfp-build` lists five "update by push" entries, the first at 2026-12-03T12:20:35Z
+- caught_by: source-read
+- landed: no
+- cost_min: 10
+- fix: n/a (corrected in conversation at 16:45Z)
+- prevention: check `git ls-remote origin` before saying where the code is; the claim came from the 'keep local until G5' answer in memory
+- amend: 2026-12-03T16:42:01Z the correction went out at about 16:42Z; the fix line names 16:45Z, a time written ahead of the reply.
+
+### E-037 B run started against a seeder the probe could not reach
+- when: 2026-12-03T16:59:57Z (T+522)
+- phase: WP5
+- agent: builder, claude-opus-5-5
+- class: E-MEAS
+- predicted: no
+- claim: meta.sh B-lan ... 'second host, same LAN' consistent, then the 100-trial dataset run started at once (16:41Z), after the human had said the seeder host is reached through several hops
+- truth: The seeder ran in a sandbox that the probe could not reach directly: 31 of 31 recorded trials timeout_conn with the seeder found on the DHT. The S6 B condition (same LAN) was not checked, and no single smoke trial ran before the dataset run.
+- evidence: data/B-lan.jsonl of the stopped run, 31 lines, outcome timeout_conn with marks_ns.seen set in each; probe NAT and seeder NAT both firewalled=true randomized=false; run stopped at 16:59:50Z (D30)
+- caught_by: human-read
+- landed: no
+- cost_min: 20
+- fix: n/a (run stopped; B runs again with a seeder on a host directly on the LAN, D30)
+- prevention: before a dataset run against a new seeder, one smoke trial into a temp TTFP_DATA after the S6 settle; the meta file states only conditions the human confirmed
+
+### E-038 E-035 undercounts the C trials run beside the orphans
+- when: 2026-12-03T17:04:56Z (T+527)
+- phase: WP5
+- agent: builder, claude-opus-5-5
+- class: E-FACT
+- predicted: no
+- claim: E-035 truth: the orphans ran from 11:10:53Z to 14:56:26Z, through both A runs, the first C run and the first ten trials of the C re-run
+- truth: 16 records of data/C-wan-open.jsonl have ts before 14:56:26Z and 26 before 14:57:00Z, when the third orphan stopped; ts is set when the record is built, at the end of a trial. The C meta file carries no caveat.
+- evidence: data/C-wan-open.jsonl, ts of trials 1 to 26; MODEL-ERRORS.md E-035 truth and amend
+- caught_by: reviewer
+- landed: yes, 989ac8b
+- cost_min: 3
+- fix: pending: an amend line on E-035 with the counts
+- prevention: an entry that says how many trials something touched counts them from data/ by ts
+
+### E-039 AC-35 regex fails on the padded GROUND-TRUTH table
+- when: 2026-12-03T17:04:56Z (T+527)
+- phase: G0
+- agent: builder, claude-opus-5-5
+- class: E-SPEC
+- predicted: no
+- claim: AC-35 second command: grep -E '^\| F[0-9]+ ' docs/GROUND-TRUTH.md | grep -vcE '\| (confirmed|changed) \|', Expected 0
+- truth: prettier pads the status column, so the F23 and F26 rows read '| changed   |' and the command prints 2 on correct content.
+- evidence: docs/GROUND-TRUTH.md:60 and :63; ACCEPTANCE.md AC-35
+- caught_by: reviewer
+- landed: yes, spec repo efbaab3
+- cost_min: 3
+- fix: pending: AC-35 regex allows padding, in the spec repo
+- prevention: each AC command runs against the real files once they exist, at the gate that names the AC
+
+### E-040 AC-36 has no rule for a gap outside the lockfile
+- when: 2026-12-03T17:04:56Z (T+527)
+- phase: G0
+- agent: builder, claude-opus-5-5
+- class: E-SPEC
+- predicted: no
+- claim: AC-36 Expected: every entry has needed:, exists: and source: with a file:line at the locked version
+- truth: G-4 cites hyperdht-stats@1.11.1 index.js:197-200, read from the npm tarball; hyperdht-stats is not in package-lock.json, so no locked version exists and AC-36 has no rule for it.
+- evidence: docs/API-GAPS.md:37 (G-4, aaa6b05); ACCEPTANCE.md AC-36
+- caught_by: reviewer
+- landed: yes, spec repo efbaab3
+- cost_min: 3
+- fix: pending: AC-36 names the version for a package outside the lockfile, in the spec repo
+- prevention: as E-039
+
+### E-041 A bin.mjs comment breaks the AC-30 D2 check
+- when: 2026-12-03T17:04:56Z (T+527)
+- phase: WP2
+- agent: builder, claude-opus-5-5
+- class: E-SPEC
+- predicted: no
+- claim: bin.mjs:67 comment, added with the E-015 fix: // dht-rpc throws on a node without host:port inside new Hyperswarm(), in the worker
+- truth: AC-30 D2 runs grep -rn 'new Hyperswarm(' bin.mjs app.js workers lib and expects one line, in workers/main.js; the comment adds a second line.
+- evidence: bin.mjs:67; ACCEPTANCE.md AC-30 D2
+- caught_by: reviewer
+- landed: yes, 3506896
+- cost_min: 3
+- fix: pending: the comment says the Hyperswarm constructor; bin.mjs is measured code, so the change waits until D has run
+- prevention: as E-039, and again after each fix
+
+### E-042 README lacks the statements D10, D22 and D28 ask for
+- when: 2026-12-03T17:04:59Z (T+527)
+- phase: G3
+- agent: builder, claude-opus-5-5
+- class: E-SPEC
+- predicted: no
+- claim: README.md at 2870953 states neither the public seeder window (D10), nor the deviation from S9 at G2 (D22), nor the overrun (D28)
+- truth: D10: window stated in the README. D22: The README states the deviation from S9. D28: The README states the overrun. grep -niE 'deviation|overrun|30 days|window' README.md matches nothing.
+- evidence: README.md at 2870953; SPEC S11 D10, D22, D28
+- caught_by: reviewer
+- landed: yes, 2870953
+- cost_min: 5
+- fix: pending: README time log and section 6 state them
+- prevention: a decision that asks for a README statement gets the statement, or a TODO line in the README, when it is decided
+
+### E-043 Ledger summary not pasted at G1, G2 and G3
+- when: 2026-12-03T17:04:59Z (T+527)
+- phase: G1
+- agent: builder, claude-opus-5-5
+- class: E-PROC
+- predicted: no
+- claim: G1, G2 and G3 passed with the Summary section of MODEL-ERRORS.md empty
+- truth: The ledger asks: Paste the output of scripts/ledger-check.sh --summary here at each gate.
+- evidence: MODEL-ERRORS.md Summary section, empty at 2870953
+- caught_by: reviewer
+- landed: yes, 2870953
+- cost_min: 2
+- fix: pending: the summary at G3, logged late
+- prevention: the gate dialog step pastes ledger-check.sh --summary before the gate row is written
+
+### E-044 Spec summary lines not updated with the amendments
+- when: 2026-12-03T17:04:59Z (T+527)
+- phase: WP5
+- agent: builder, claude-opus-5-5
+- class: E-PROC
+- predicted: no
+- claim: Spec summary lines: SPEC.md status row says D1 to D25 and gates G0 to G2; spec CLAUDE.md says decisions D1 to D18 and AC-1 to AC-36; ACCEPTANCE.md says decisions D1 to D18 and AC-24 to AC-36 added at kickoff
+- truth: S11 holds D1 to D30, ACCEPTANCE.md holds AC-1 to AC-37 (AC-37 for D25) and G3 passed at 16:27:00Z; the summary lines were not updated with the amendments.
+- evidence: SPEC.md:10; spec CLAUDE.md:11-12; ACCEPTANCE.md:9-15
+- caught_by: reviewer
+- landed: yes, spec repo efbaab3
+- cost_min: 2
+- fix: pending: the three summary lines, in the spec repo
+- prevention: an amendment to S11 or ACCEPTANCE.md also updates the lines that grep finds for 'D1 to D' and 'AC-1 to AC-'
+
+### E-045 D run measured LAN connections; the warning of the human was dismissed
+- when: 2026-12-03T17:32:18Z (T+554)
+- phase: WP5
+- agent: builder, claude-opus-5-5
+- class: E-MEAS
+- predicted: no
+- claim: 17:25Z: The home LAN seeder is the right one for D ... With this machine on the hotspot, the two peers no longer share a LAN. The D chain then checked only outcome ok in its smoke trial.
+- truth: The smoke trial and all 50 D trials connected over a private address (path lan) while the probe NAT read randomized=true: the probe still had a route into the home LAN, so no connection crossed two NATs. The human had said the LAN peer is still on the same LAN.
+- evidence: data/D-nat-nat.jsonl, 50 lines, path lan in each, nat randomized=true; smoke-d record path lan; d-chain.sh tested outcome only
+- caught_by: human-read, sanity
+- landed: no
+- cost_min: 10
+- fix: pending: the human decides on D (D33)
+- prevention: each smoke check names the path class the scenario needs (B lan; C and D not lan), and a topology warning of the human is checked with a smoke trial before it is answered
+- amend: 2026-12-03T17:34:09Z D is cut (D33): the probe and the seeder share the home LAN and its outbound connection in every setup at hand; no re-run. The run's files leave data/.
+- amend: 2026-12-03T17:36:45Z D34 replaces the cut of D33: D runs again against a seeder the human started on a machine on another LAN; the amend above no longer holds for D.
 
 ## Entry template
 

@@ -41,8 +41,11 @@ jobs:
       - name: Build Local Runtime
         run: npm run make
 
+      # The suite is POSIX sh with signal checks, run on Linux only (D31).
       - name: Install Bare
+        if: runner.os == 'Linux'
         run: npm i -g bare-runtime
 
       - name: Test
+        if: runner.os == 'Linux'
         run: npm test

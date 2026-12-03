@@ -102,12 +102,16 @@ npm ci
 npm run bench:testnet
 ```
 
+Tests run on Linux (D31).
+
 ## Measure against the public seeder
 
 ```sh
 npx pear-install pear://brc71wpo4qc3k8baoxxqyzxpu5jjgyey5xukfpfyjgnr8azfe8sy
 pear-to-pear --role probe --target c8420f09ad11e05f413cde808bbf8f837813bce47612a27cd900bce8a2c5b35d --storage "$(mktemp -d)" --no-updates
 ```
+
+The public seeder runs until 2027-01-02 (D10).
 
 ## Findings
 
@@ -136,27 +140,28 @@ Counts from [MODEL-ERRORS.md](MODEL-ERRORS.md).
 
 | Entries | Predicted | Unpredicted | cost_min total |
 | ------: | --------: | ----------: | -------------: |
-|      35 |         4 |          31 |            167 |
+|      45 |         4 |          41 |            228 |
 
 | Class   | Entries |
 | ------- | ------: |
 | E-API   |       2 |
-| E-FACT  |       5 |
-| E-SPEC  |       8 |
-| E-MEAS  |       6 |
+| E-FACT  |       7 |
+| E-SPEC  |      12 |
+| E-MEAS  |       8 |
 | E-TEST  |       9 |
 | E-SCOPE |       0 |
-| E-PROC  |       5 |
+| E-PROC  |       7 |
 
 | Caught by              | Entries |
 | ---------------------- | ------: |
-| reviewer               |      12 |
-| source-read            |       8 |
+| reviewer               |      19 |
+| source-read            |       9 |
 | sanity                 |       6 |
 | test                   |       4 |
 | runtime                |       3 |
+| human-read             |       2 |
 | doc-check, source-read |       1 |
-| human-read             |       1 |
+| human-read, sanity     |       1 |
 
 <!-- END GENERATED ledger -->
 <!-- prettier-ignore-end -->
@@ -185,6 +190,10 @@ TODO(human)
 
 <!-- END GENERATED timelog -->
 <!-- prettier-ignore-end -->
+
+- Deviation from S9 (D22): G2 passed at 11:46:23Z, after its hard deadline of 11:27:50Z; nothing was cut.
+- Overrun (D28): the human extended the hard stop by 96 min; with the three breaks it is 18:26:00Z instead of 16:49:50Z.
+- Cut (S9): scenario E and the bench role.
 
 Planning before T0: TODO(human)
 

@@ -64,8 +64,8 @@ if (role !== null && role !== 'seed' && role !== 'probe') {
 }
 const probing = role === 'probe'
 const bootstrap = cmd.flags.bootstrap ? cmd.flags.bootstrap.split(',') : null
-// dht-rpc throws on a node without host:port inside new Hyperswarm(), in the
-// worker; checked here, before App exists (E-015).
+// dht-rpc throws on a node without host:port inside the Hyperswarm
+// constructor, in the worker; checked here, before App exists (E-015).
 const badBootstrap =
   bootstrap !== null &&
   !bootstrap.every((entry) => {
