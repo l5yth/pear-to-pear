@@ -433,7 +433,7 @@ test('AC-18 the ledger block counts entries as ledger-check.sh --summary does', 
   t.alike(none[2], [['Caught by', 'Entries']])
 })
 
-test('AC-20 the time log: timed gates with T+, T0, the D21 break, build time without the break', (t) => {
+test('AC-20 the time log: timed gates with T+, T0, the breaks, build time without them', (t) => {
   const body = block(render(sources())[README], 'timelog')
   t.alike(tables(body)[0], [
     ['Gate', 'Time (UTC)', 'T+'],
@@ -446,8 +446,9 @@ test('AC-20 the time log: timed gates with T+, T0, the D21 break, build time wit
     facts,
     [
       '- T0: 2026-12-03T08:17:50Z',
-      '- Break (D21): 60 min; every gate deadline and the hard stop moved by +60 min',
-      '- Build time: 2:28 (G2 Floor at T+3:28, minus the 60 min break)'
+      '- Break (D21): 60 min; every later gate deadline and the hard stop moved by +60 min',
+      '- Break (D27): 96 min; every later gate deadline and the hard stop moved by +96 min',
+      '- Build time: 2:28 (G2 Floor at T+3:28, minus 60 min of breaks)'
     ].join('\n')
   )
   const ledger = fixture('MODEL-ERRORS.md')
@@ -466,7 +467,10 @@ test('AC-20 the time log: timed gates with T+, T0, the D21 break, build time wit
   // G1 at the end of the break counts it; a malformed G2 time gives no T+.
   const bad = variant('| 2026-12-03T11:46:23Z |', '| 11:46Z |')
   t.ok(bad[0].includes('| G2 Floor        | 11:46Z               |  n/a |'))
-  t.ok(bad[1].endsWith('- Build time: 1:13 (G1 Ground truth at T+2:13, minus the 60 min break)'))
+  t.ok(bad[1].endsWith('- Build time: 1:13 (G1 Ground truth at T+2:13, minus 60 min of breaks)'))
+  // A gate after the second break subtracts both breaks.
+  const late = variant('| 2026-12-03T11:46:23Z |', '| 2026-12-03T15:00:00Z |')
+  t.ok(late[1].endsWith('- Build time: 4:06 (G2 Floor at T+6:42, minus 156 min of breaks)'))
   // Before the break ended, nothing is subtracted.
   const early = variant(/\| 2026-12-03T1[01]:\d\d:\d\dZ \|/g, '| |')
   t.ok(early[1].endsWith('- Build time: 0:18 (G0 Kickoff at T+0:18)'))

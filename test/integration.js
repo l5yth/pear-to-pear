@@ -61,7 +61,6 @@ test('AC-3 one process: testnet, seeder and probe over loopback reach ok', async
   marks.set('worker', Number(clock.mono() - entry))
   probeSwarm = new Hyperswarm({ bootstrap: testnet.bootstrap })
   marks.take('swarm')
-  probeSwarm.on('connection', (conn) => probeStore.replicate(conn))
   const messages = []
   const trial = probe({
     swarm: probeSwarm,
@@ -76,6 +75,8 @@ test('AC-3 one process: testnet, seeder and probe over loopback reach ok', async
     marks,
     send: (m) => messages.push(m)
   })
+  // Replication registers after the role, as in the worker (E-030).
+  probeSwarm.on('connection', (conn) => probeStore.replicate(conn))
   await trial.finished
 
   t.is(messages.length, 1, 'exactly one record message')

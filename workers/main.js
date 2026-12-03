@@ -71,14 +71,17 @@ if (config.role === 'probe') {
 const store = new Corestore(path.join(updaterConfig.dir, 'pear-runtime', 'corestore'))
 const swarm = new Hyperswarm(config.bootstrap ? { bootstrap: config.bootstrap } : {})
 marks.take('swarm')
-// One replication handler for every connection, with or without updates (D3).
-swarm.on('connection', (connection) => store.replicate(connection))
 
 // The role starts in the tick the swarm was built in, before PearRuntime, so
 // the probe joins its topic before any await (SPEC S4 `join`, AC-5).
 const role = { swarm, store, config, marks, send: (message) => pipe.write(message) }
 if (config.role === 'seed') seed(role)
 if (config.role === 'probe') trial = probe(role)
+
+// One replication handler for every connection, with or without updates (D3).
+// Registered after the role in the same tick, so the probe's own listener
+// runs first and stamps conn on the connection event itself (SPEC S4, E-030).
+swarm.on('connection', (connection) => store.replicate(connection))
 
 const pear = new PearRuntime({ ...updaterConfig, swarm, store })
 

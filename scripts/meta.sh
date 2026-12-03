@@ -37,7 +37,9 @@ fi
 # AC-8: no address or home path in data/. The same pattern as tripwire T8,
 # checked before anything is written; host names are on the human.
 for value in "$3" "$4" "$5" "${6:-}" "${7:-}"; do
-  if printf '%s\n' "$value" | grep -qE '([0-9]{1,3}\.){3}[0-9]{1,3}|([0-9a-fA-F]{1,4}:){3,}[0-9a-fA-F]{1,4}|/home/|/Users/|/root/'; then
+  # The second line also catches compressed IPv6 such as 2001:db8::1 (E-032).
+  if printf '%s\n' "$value" | grep -qE '([0-9]{1,3}\.){3}[0-9]{1,3}|([0-9a-fA-F]{1,4}:){3,}[0-9a-fA-F]{1,4}|/home/|/Users/|/root/' ||
+    printf '%s\n' "$value" | grep -qE '[0-9a-fA-F]{1,4}::|::[0-9a-fA-F]{1,4}'; then
     echo 'meta: free text holds an address or a home path; describe instead, e.g. "residential fibre, DE" (AC-8)' >&2
     exit 2
   fi

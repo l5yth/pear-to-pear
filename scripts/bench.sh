@@ -73,6 +73,12 @@ fi
 # The platform binary: the npm launcher swallows signals (API gap G-5).
 bare=$(node -p "require('$root/node_modules/bare-runtime')()") || exit 2
 commit=$(git -C "$root" rev-parse --short HEAD)
+# AC-21 compares the line count with n_planned of the meta file (E-031).
+planned=$(sed -n 's/^ *"n_planned": *\([0-9]*\).*/\1/p' "$meta")
+if [ "$planned" != "$n" ]; then
+  echo "bench: n is $n but $meta plans $planned trials (AC-21)" >&2
+  exit 2
+fi
 # The meta file names the commit the records will carry (AC-21, AC-22).
 if ! grep -qE "\"commit\": \"$commit\"" "$meta"; then
   echo "bench: $meta names another commit than HEAD $commit; write it again with scripts/meta.sh" >&2

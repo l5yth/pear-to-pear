@@ -100,10 +100,9 @@ npm run bench:testnet
 
 ## Measure against the public seeder
 
-TODO(human): target key after the VPS seeder runs
-
 ```sh
-npx bare bin.mjs --role probe --target <key> --storage "$(mktemp -d)" --no-updates
+npx pear-install pear://brc71wpo4qc3k8baoxxqyzxpu5jjgyey5xukfpfyjgnr8azfe8sy
+pear-to-pear --role probe --target c8420f09ad11e05f413cde808bbf8f837813bce47612a27cd900bce8a2c5b35d --storage "$(mktemp -d)" --no-updates
 ```
 
 ## Findings
@@ -133,23 +132,23 @@ Counts from [MODEL-ERRORS.md](MODEL-ERRORS.md).
 
 | Entries | Predicted | Unpredicted | cost_min total |
 | ------: | --------: | ----------: | -------------: |
-|      25 |         4 |          21 |            116 |
+|      34 |         4 |          30 |            162 |
 
 | Class   | Entries |
 | ------- | ------: |
 | E-API   |       2 |
 | E-FACT  |       5 |
-| E-SPEC  |       6 |
-| E-MEAS  |       2 |
-| E-TEST  |       7 |
+| E-SPEC  |       8 |
+| E-MEAS  |       5 |
+| E-TEST  |       9 |
 | E-SCOPE |       0 |
-| E-PROC  |       3 |
+| E-PROC  |       5 |
 
 | Caught by              | Entries |
 | ---------------------- | ------: |
+| reviewer               |      12 |
 | source-read            |       8 |
-| reviewer               |       4 |
-| sanity                 |       4 |
+| sanity                 |       5 |
 | test                   |       4 |
 | runtime                |       3 |
 | doc-check, source-read |       1 |
@@ -174,8 +173,9 @@ TODO(human)
 | G2 Floor        | 2026-12-03T11:46:23Z | 3:28 |
 
 - T0: 2026-12-03T08:17:50Z
-- Break (D21): 60 min; every gate deadline and the hard stop moved by +60 min
-- Build time: 2:28 (G2 Floor at T+3:28, minus the 60 min break)
+- Break (D21): 60 min; every later gate deadline and the hard stop moved by +60 min
+- Break (D27): 96 min; every later gate deadline and the hard stop moved by +96 min
+- Build time: 2:28 (G2 Floor at T+3:28, minus 60 min of breaks)
 
 <!-- END GENERATED timelog -->
 <!-- prettier-ignore-end -->

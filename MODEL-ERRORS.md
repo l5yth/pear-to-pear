@@ -416,6 +416,7 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - fix: pending
 - prevention: none
 - amend: 2026-12-03T12:40:57Z decided as D24 at the bucket-3 checkpoint; lib/report.js stacks only discover, connect, first_block and block to sync (sync minus first_block per trial); SPEC S5 "Report" amended.
+- amend: 2026-12-03T14:48:43Z per E-034: landed yes, 5e873a4 (the overlapping stack shipped in docs/stages.svg); fixed in eb4ee59.
 
 ### E-025 Meta-file instructions invited addresses and split their order
 - when: 2026-12-03T12:46:20Z (T+268)
@@ -431,6 +432,141 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 10
 - fix: meta.sh refuses addresses (AC-8 guard) and takes TTFP_COMMIT for the measured commit; data/C-wan-open.meta.json re-created by the human
 - prevention: meta.sh address guard; instructions give literal values and keep order constraints in one block
+
+### E-026 Probe waits can outlast the watchdog
+- when: 2026-12-03T12:55:29Z (T+278)
+- phase: WP5
+- agent: builder, claude-opus-5-5
+- class: E-MEAS
+- predicted: no
+- claim: lib/probe.js:276 `await within(bootstrapped, tConn)` after sync, on top of `within(firstPeer, tConn)` and the sync deadline `tSync` from conn.
+- truth: The waits add up to T_CONN + T_SYNC + T_CONN = 90 s, above WATCHDOG_MS = 75 s, which SPEC S5 sized for T_CONN + T_SYNC. A trial with a late connection, a slow sync and a bootstrap still pending would reach every mark and still be recorded as `error WATCHDOG`. In C-wan-open the post-sync wait was at most 3.2 s over 83 ok trials; whether it caused the one WATCHDOG record (trial 4) cannot be told, since a parent-side record carries no worker marks.
+- evidence: lib/probe.js:276; lib/config.js WATCHDOG_MS; data/C-wan-open.jsonl trial 4
+- caught_by: sanity
+- landed: yes, 3506896
+- cost_min: 10
+- fix: pending the human's decision (bounding the wait changes measured code)
+- prevention: none
+
+### E-027 C-wan-open opens with four failures and no record of the S6 seeder wait
+- when: 2026-12-03T13:07:57Z (T+290)
+- phase: WP7
+- agent: reviewer, claude-opus-5-5
+- class: E-MEAS
+- predicted: no
+- claim: scripts/bench.sh:17-18 "# bench.sh: run n cold probe trials of one scenario, strictly in sequence, / # into <data>/<scenario>.jsonl (SPEC S5 "Runner", S6)." The only S6 wait in the runners is scripts/bench-testnet.sh:87-89 "# SPEC S6: the seeder is up and READY at least two minutes before trial 1." / `sleep "$settle"`, on the local testnet path only.
+- truth: For a public seeder (B, C, D) nothing waits for, checks or records the S6 rule "The seeder is up and has printed READY at least two minutes before trial 1", and data/C-wan-open.meta.json has empty notes. The C file opens with a block of failures. Trials 1 to 3 are timeout_conn although discovery found a peer after 0.30 to 0.40 s (`seen` set, `conn` null). Trial 4 is error WATCHDOG with every mark but `entry` null, although its worker started. Trials 5 to 100 are 96 ok in a row (connect 89.2 and 79.7 ms in trials 5 and 6). A peer that is found and never answers fits a seeder not yet serving or a stale announcement. Apart from the post-sync wait of E-026, every worker path ends within about 60 s of join. That wait reaches 75 s only with sync after about 45 s and bootstrap still pending at 75 s, against at most 536.1 ms sync and 3998.8 ms bootstrap in the other 99 trials. So trial 4 points to a stall outside the probe logic. All four trials fall within the console activity recorded in E-025 (paste 12:44Z, eb4ee59 at 12:44:41Z). The records cannot separate a setup transient from a WAN property, yet the report will print C at 96/100. Before data/C-wan-open.* is committed, the human states when the seeder printed READY. If the rule held, the cause goes into the meta notes. If it did not, C is re-run whole with rerun_reason (AC-23).
+- evidence: data/C-wan-open.jsonl:1-6, :97; data/C-wan-open.meta.json:9; probe stderr of the C run, /tmp/tmp.Rvi0KGVhS8: 100 "Hello from worker" and no other kind of line; scripts/bench.sh:17-18, 84-104; scripts/bench-testnet.sh:86-90; SPEC S6 Rules; MODEL-ERRORS.md E-025, E-026
+- caught_by: reviewer
+- landed: yes, 116db06 (bench.sh); data/C-wan-open.* uncommitted
+- cost_min: 15
+- fix: n/a
+- prevention: none (proposed: for a scenario without a bootstrap list, bench.sh takes the seeder's READY time, refuses to start before two minutes have passed, and writes the time into the meta notes)
+
+### E-028 AC-8 command lists every data file on a host without hostname(1)
+- when: 2026-12-03T13:07:57Z (T+290)
+- phase: WP7
+- agent: reviewer, claude-opus-5-5
+- class: E-TEST
+- predicted: no
+- claim: ACCEPTANCE.md:370 `grep -rIl -e "$(hostname)" -e "$(id -un)" data`, with Expected at :373-374: "`grep` prints nothing".
+- truth: hostname(1) is not installed on the build host: `hostname` ends with "command not found: hostname", exit 127. The command substitution then gives an empty pattern, `grep -e ""` matches every line, and the command prints every file under data/, so AC-8 reads FAIL on clean data. `uname -n` is POSIX and prints the node name. data/ contains neither the node name from `uname -n` nor the `id -un` value, and has no T8 match (searched in this pass).
+- evidence: this pass: `hostname` exit 127, `uname -n` exit 0, search of data/ for both names and the T8 pattern with no match; ACCEPTANCE.md:366-376
+- caught_by: reviewer
+- landed: yes, spec repo (ACCEPTANCE.md as written at kickoff)
+- cost_min: 3
+- fix: n/a
+- prevention: none (proposed: `$(uname -n)` in AC-8)
+
+### E-029 No commit carries Co-Authored-By, so the AC-19 check is empty
+- when: 2026-12-03T13:07:57Z (T+290)
+- phase: WP7
+- agent: reviewer, claude-opus-5-5
+- class: E-PROC
+- predicted: no
+- claim: spec CLAUDE.md:101-104 "Suggested messages: Conventional Commits subject (D8), a body citing new `file:line` API evidence, then the trailers `Model-Errors: <none | E-NNN, ...>`, `Cause: <human | spec | upstream | environment>` where SPEC S10.1 needs it, and the session's `Co-Authored-By` lines." Commit 1ff24c7 ends "Model-Errors: none", with no Co-Authored-By line.
+- truth: `git log --since=2026-12-03T08:17:50Z --format='%h %(trailers:key=Co-Authored-By,valueonly)'` prints an empty value for all nine commits, 27ef1dc to 1ff24c7. AC-19 inspects only commits with a `Co-Authored-By: Claude` trailer, so it passes with no input and cannot show at G5 that the HUMAN sections hold no agent text. README.md has no HUMAN marker either; the sections are HUMAN by SPEC S12 alone. The repository does not show whether the suggested messages lacked the lines or the commits dropped them. Either the trailer comes back from the next commit on, or AC-19 needs another attribution source before G5.
+- evidence: git log trailer output above; ACCEPTANCE.md:140-149 (AC-19); README.md (no "HUMAN" string)
+- caught_by: reviewer
+- landed: yes, aaa6b05 to 1ff24c7
+- cost_min: 5
+- fix: n/a
+- prevention: none (proposed: ledger-check.sh flags a commit since T0 without a Co-Authored-By trailer)
+
+### E-030 conn is stamped after store.replicate has run
+- when: 2026-12-03T13:07:57Z (T+290)
+- phase: WP7
+- agent: reviewer, claude-opus-5-5
+- class: E-MEAS
+- predicted: no
+- claim: workers/main.js:74-75 "// One replication handler for every connection, with or without updates (D3)." / `swarm.on('connection', (connection) => store.replicate(connection))`, registered before lib/probe.js:216-218 `swarm.on('connection', (/** @type {any} */ conn) => {` / `const id = conn.remotePublicKey.toString('hex')` / `if (!conns.has(id)) conns.set(id, { ns: elapsed(), index: ordinal, conn })`, which probe() adds at workers/main.js:81.
+- truth: Listeners run in registration order, so the `conn` stamp follows the synchronous part of store.replicate: protocol stream creation, cork, and replicator.attachTo for each open core. SPEC S4 stamps the `connection` event itself. The delay is added to ttfp_ms, launch_ttfp_ms and connect_ms, and taken from first_block_ms and sync_ms, in every record. Its size was not measured. It is likely sub-millisecond, against an A-testnet p50 of 4.8 ms for connect and 12.3 ms for ttfp. Registering the probe's listener before the replication handler removes it and keeps the single store.replicate registration of D3. A fix after the A and C runs splits the dataset across two stamp positions; the human decides whether it lands before B and D.
+- evidence: workers/main.js:75, 81; lib/probe.js:216-219; node_modules/corestore/index.js:515-545 (7.16.1); SPEC S4 "First topic peer rule"
+- caught_by: reviewer
+- landed: yes, 3506896
+- cost_min: 5
+- fix: n/a
+- prevention: none
+
+### E-031 bench.sh checks the line count against its argument, not n_planned
+- when: 2026-12-03T13:07:57Z (T+290)
+- phase: WP7
+- agent: reviewer, claude-opus-5-5
+- class: E-SPEC
+- predicted: no
+- claim: SPEC S5 "Runner": "After the loop: fail unless the line count of `data/<scenario>.jsonl` equals n.", as built in scripts/bench.sh:106-110 `lines=$(wc -l <"$out" | tr -d ' ')` / `if [ "$lines" -ne "$n" ]; then` / `echo "bench: $out has $lines lines, expected $n (AC-21)" >&2`
+- truth: AC-21 compares the line count with `n_planned` of the meta file. bench.sh reads only the commit from the meta file (:77). So `bench.sh C-wan-open 50 <key>` against a meta file with n_planned 100 ends with "complete, 50 lines" and leaves a file that fails AC-21, which AC-23 turns into a whole re-run. A and C are not affected (100 lines, n_planned 100). Comparing n with n_planned before trial 1 closes it.
+- evidence: scripts/bench.sh:29, 77, 106-111; scripts/meta.sh:63; ACCEPTANCE.md:454-468 (AC-21)
+- caught_by: reviewer
+- landed: yes, 116db06
+- cost_min: 2
+- fix: n/a
+- prevention: none
+
+### E-032 The address guard of meta.sh and T8 miss compressed IPv6
+- when: 2026-12-03T13:07:57Z (T+290)
+- phase: WP7
+- agent: reviewer, claude-opus-5-5
+- class: E-TEST
+- predicted: no
+- claim: scripts/meta.sh:37-40 "# AC-8: no address or home path in data/. The same pattern as tripwire T8," with `grep -qE '([0-9]{1,3}\.){3}[0-9]{1,3}|([0-9a-fA-F]{1,4}:){3,}[0-9a-fA-F]{1,4}|/home/|/Users/|/root/'`; scripts/tripwire.sh:60 (T8, SPEC Appendix A) carries the same IPv6 branch.
+- truth: The IPv6 branch needs three `group:` pairs followed directly by a group. A compressed address with three or fewer groups before `::` therefore passes both checks: `2001:db8::1`, `fd12:3456::1`, `2001:4860:4860::8888`. Addresses with four or more groups before `::`, the usual /64 form, are caught. AC-8 says no file under data/ contains an IPv6 address, and E-025 shows addresses reaching meta free text by hand. A second branch for `::` with a hex group on either side closes the gap in meta.sh. T8 is Appendix A verbatim, so changing it needs the human (SPEC S10.10).
+- evidence: scripts/meta.sh:40; scripts/tripwire.sh:60; ACCEPTANCE.md:366-376 (AC-8); MODEL-ERRORS.md E-025
+- caught_by: reviewer
+- landed: yes, 2ea28df (meta.sh), aaa6b05 (T8)
+- cost_min: 3
+- fix: n/a
+- prevention: none
+
+### E-033 README section 6 has no install line and carries a prose line
+- when: 2026-12-03T13:07:57Z (T+290)
+- phase: WP7
+- agent: reviewer, claude-opus-5-5
+- class: E-SPEC
+- predicted: no
+- claim: README.md:103-109 "## Measure against the public seeder" / "TODO(human): target key after the VPS seeder runs" / `npx bare bin.mjs --role probe --target <key> --storage "$(mktemp -d)" --no-updates`
+- truth: SPEC S12 row 6 is agent-authored: "Measure against the public seeder: install line, one command". AC-32 requires sections 5 and 6 to be commands only. The section has no install line: `npx pear-install pear://brc71wpo4qc3k8baoxxqyzxpu5jjgyey5xukfpfyjgnr8azfe8sy`, the `upgrade` link of package.json and docs/RELEASE.md:7. It also holds a prose line, although the `<key>` placeholder already marks what the human fills in. If the install line waits on G4, the G4 outcome decides it; the prose line breaks AC-32 now.
+- evidence: README.md:103-109; SPEC S12 row 6; ACCEPTANCE.md:534-544 (AC-32); package.json:7; docs/RELEASE.md:7
+- caught_by: reviewer
+- landed: yes, 5e873a4
+- cost_min: 2
+- fix: n/a
+- prevention: none
+
+### E-034 E-024 says landed: no although the overlapping stack shipped in 5e873a4
+- when: 2026-12-03T13:07:57Z (T+290)
+- phase: WP7
+- agent: reviewer, claude-opus-5-5
+- class: E-PROC
+- predicted: no
+- claim: MODEL-ERRORS.md:414 "- landed: no" and :416 "- fix: pending" in E-024; the amend at :418 names no fix commit.
+- truth: The overlapping stack reached 5e873a4. Its docs/stages.svg stacks boot, bootstrap, discover, connect, first_block and sync with the caption "bootstrap runs during discover; sync includes first_block", and its Model-Errors trailer names E-024. eb4ee59 replaced it; its body reads "docs/stages.svg stacked bootstrap, which overlaps discover, and sync, which contains first_block". E-024 needs an appended amend: landed yes, 5e873a4; fix eb4ee59. ledger-check.sh cannot see this, because condition 3 reads only entries that say landed: yes (scripts/ledger-check.sh:149-152).
+- evidence: `git show 5e873a4:docs/stages.svg`; git log trailers (5e873a4: E-021, E-022, E-023, E-024); eb4ee59 message; MODEL-ERRORS.md:404-418
+- caught_by: reviewer
+- landed: yes, 5e873a4 (entry), eb4ee59 (amend)
+- cost_min: 1
+- fix: n/a
+- prevention: none
 
 ## Entry template
 
