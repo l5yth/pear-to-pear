@@ -1,0 +1,11 @@
+{
+  "scenario": "B-lan",
+  "date": "2026-12-03",
+  "commit": "2870953",
+  "n_planned": 100,
+  "probe_uplink": "residential fibre, DE",
+  "seeder_site": "second host, same LAN",
+  "seeder_nat": "consistent",
+  "notes": "TTFP_READY_AT is the time the human reported READY, an upper bound; one smoke trial into a temp directory connected over the LAN first",
+  "rerun_reason": "first run stopped after 31 trials, all timeout_conn: its seeder ran in a sandbox the probe could not reach directly (E-037, D30)"
+}

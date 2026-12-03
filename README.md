@@ -14,61 +14,65 @@ TODO(human)
 
 Outcomes; n counts every trial started.
 
-| Scenario   |            n | Connection success |      Sync success |
-| ---------- | -----------: | -----------------: | ----------------: |
-| A-testnet  |          100 |  100.0 % (100/100) | 100.0 % (100/100) |
-| B-lan      | No data yet. |                    |                   |
-| C-wan-open |          100 |  100.0 % (100/100) | 100.0 % (100/100) |
-| D-nat-nat  | No data yet. |                    |                   |
+| Scenario   |   n | Connection success |      Sync success |
+| ---------- | --: | -----------------: | ----------------: |
+| A-testnet  | 100 |  100.0 % (100/100) | 100.0 % (100/100) |
+| B-lan      | 100 |  100.0 % (100/100) | 100.0 % (100/100) |
+| C-wan-open | 100 |  100.0 % (100/100) | 100.0 % (100/100) |
+| D-nat-nat  |  50 |     50.0 % (25/50) |   100.0 % (25/25) |
 
 Latency in ms; m counts the trials in which the metric exists; p95 is n/a for m < 20.
 
-| Scenario   | Metric           |   m |   p50 |   p95 |   max |
-| ---------- | ---------------- | --: | ----: | ----: | ----: |
-| A-testnet  | `ttfp_ms`        | 100 |  12.6 |  13.9 |  14.6 |
-| A-testnet  | `first_block_ms` | 100 |  31.5 |  40.2 |  50.2 |
-| A-testnet  | `sync_ms`        | 100 |  63.5 |  79.2 | 148.7 |
-| B-lan      | No data yet.     |     |       |       |       |
-| C-wan-open | `ttfp_ms`        | 100 | 389.1 | 453.8 | 468.0 |
-| C-wan-open | `first_block_ms` | 100 |  84.9 | 102.4 | 110.7 |
-| C-wan-open | `sync_ms`        | 100 | 461.3 | 529.9 | 664.8 |
-| D-nat-nat  | No data yet.     |     |       |       |       |
+| Scenario   | Metric           |   m |     p50 |     p95 |     max |
+| ---------- | ---------------- | --: | ------: | ------: | ------: |
+| A-testnet  | `ttfp_ms`        | 100 |    12.6 |    13.9 |    14.6 |
+| A-testnet  | `first_block_ms` | 100 |    31.5 |    40.2 |    50.2 |
+| A-testnet  | `sync_ms`        | 100 |    63.5 |    79.2 |   148.7 |
+| B-lan      | `ttfp_ms`        | 100 |   426.9 |   517.2 |  1227.1 |
+| B-lan      | `first_block_ms` | 100 |    10.5 |    25.7 |    53.0 |
+| B-lan      | `sync_ms`        | 100 |    47.9 |    66.6 |   108.5 |
+| C-wan-open | `ttfp_ms`        | 100 |   389.1 |   453.8 |   468.0 |
+| C-wan-open | `first_block_ms` | 100 |    84.9 |   102.4 |   110.7 |
+| C-wan-open | `sync_ms`        | 100 |   461.3 |   529.9 |   664.8 |
+| D-nat-nat  | `ttfp_ms`        |  25 | 16321.1 | 21009.2 | 22570.6 |
+| D-nat-nat  | `first_block_ms` |  25 |   138.8 |   249.3 |   434.3 |
+| D-nat-nat  | `sync_ms`        |  25 |   826.1 |  1114.7 |  1462.0 |
 
 Stage p50 in ms.
 
-| Scenario   |         boot | bootstrap | discover | connect | first_block |  sync |
-| ---------- | -----------: | --------: | -------: | ------: | ----------: | ----: |
-| A-testnet  |        249.0 |      14.0 |      7.2 |     5.4 |        31.5 |  63.5 |
-| B-lan      | No data yet. |           |          |         |             |       |
-| C-wan-open |        248.0 |    2647.9 |    357.6 |    30.2 |        84.9 | 461.3 |
-| D-nat-nat  | No data yet. |           |          |         |             |       |
+| Scenario   |  boot | bootstrap | discover | connect | first_block |  sync |
+| ---------- | ----: | --------: | -------: | ------: | ----------: | ----: |
+| A-testnet  | 249.0 |      14.0 |      7.2 |     5.4 |        31.5 |  63.5 |
+| B-lan      | 246.0 |    2529.1 |    366.3 |    58.7 |        10.5 |  47.9 |
+| C-wan-open | 248.0 |    2647.9 |    357.6 |    30.2 |        84.9 | 461.3 |
+| D-nat-nat  | 250.0 |    3566.0 |    592.5 | 15813.2 |       138.8 | 826.1 |
 
 Path class of the first topic connection; trials with a connection.
 
-| Scenario   |        local | lan | open | punched | unknown |
-| ---------- | -----------: | --: | ---: | ------: | ------: |
-| A-testnet  |          100 |   0 |    0 |       0 |       0 |
-| B-lan      | No data yet. |     |      |         |         |
-| C-wan-open |            0 |   0 |    0 |       0 |     100 |
-| D-nat-nat  | No data yet. |     |      |         |         |
+| Scenario   | local | lan | open | punched | unknown |
+| ---------- | ----: | --: | ---: | ------: | ------: |
+| A-testnet  |   100 |   0 |    0 |       0 |       0 |
+| B-lan      |     0 | 100 |    0 |       0 |       0 |
+| C-wan-open |     0 |   0 |    0 |       0 |     100 |
+| D-nat-nat  |     0 |   0 |    0 |      25 |       0 |
 
 NAT class of the probe; every trial.
 
-| Scenario   |         open | consistent | random | unknown |
-| ---------- | -----------: | ---------: | -----: | ------: |
-| A-testnet  |            8 |         92 |      0 |       0 |
-| B-lan      | No data yet. |            |        |         |
-| C-wan-open |            0 |        100 |      0 |       0 |
-| D-nat-nat  | No data yet. |            |        |         |
+| Scenario   | open | consistent | random | unknown |
+| ---------- | ---: | ---------: | -----: | ------: |
+| A-testnet  |    8 |         92 |      0 |       0 |
+| B-lan      |    0 |        100 |      0 |       0 |
+| C-wan-open |    0 |        100 |      0 |       0 |
+| D-nat-nat  |    0 |          0 |     50 |       0 |
 
 Conditions from `data/<scenario>.meta.json`.
 
-| Scenario   | Date          | Commit  | Planned n | Probe uplink          | Seeder site    | Seeder NAT |
-| ---------- | ------------- | ------- | --------: | --------------------- | -------------- | ---------- |
-| A-testnet  | 2026-12-03    | c004718 |       100 | loopback              | same host      | testnet    |
-| B-lan      | No meta file. |         |           |                       |                |            |
-| C-wan-open | 2026-12-03    | c004718 |       100 | residential fibre, DE | datacenter, DE | open       |
-| D-nat-nat  | No meta file. |         |           |                       |                |            |
+| Scenario   | Date       | Commit  | Planned n | Probe uplink          | Seeder site               | Seeder NAT |
+| ---------- | ---------- | ------- | --------: | --------------------- | ------------------------- | ---------- |
+| A-testnet  | 2026-12-03 | c004718 |       100 | loopback              | same host                 | testnet    |
+| B-lan      | 2026-12-03 | 2870953 |       100 | residential fibre, DE | second host, same LAN     | consistent |
+| C-wan-open | 2026-12-03 | c004718 |       100 | residential fibre, DE | datacenter, DE            | open       |
+| D-nat-nat  | 2026-12-03 | 5711305 |        50 | phone hotspot, DE     | other host, different LAN | consistent |
 
 <!-- END GENERATED results -->
 <!-- prettier-ignore-end -->

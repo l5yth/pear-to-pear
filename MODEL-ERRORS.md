@@ -661,6 +661,7 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 3
 - fix: pending: an amend line on E-035 with the counts
 - prevention: an entry that says how many trials something touched counts them from data/ by ts
+- amend: 2026-12-03T17:39:42Z fixed in 5711305: the amend on E-035 gives 16 and 26 trials.
 
 ### E-039 AC-35 regex fails on the padded GROUND-TRUTH table
 - when: 2026-12-03T17:04:56Z (T+527)
@@ -676,6 +677,7 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 3
 - fix: pending: AC-35 regex allows padding, in the spec repo
 - prevention: each AC command runs against the real files once they exist, at the gate that names the AC
+- amend: 2026-12-03T17:39:42Z fixed in the spec repo, 98f9419: the AC-35 regex allows table padding; AC-35 prints 28, then 0.
 
 ### E-040 AC-36 has no rule for a gap outside the lockfile
 - when: 2026-12-03T17:04:56Z (T+527)
@@ -691,6 +693,7 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 3
 - fix: pending: AC-36 names the version for a package outside the lockfile, in the spec repo
 - prevention: as E-039
+- amend: 2026-12-03T17:39:42Z fixed in the spec repo, 98f9419: AC-36 accepts the named version of a package outside package-lock.json.
 
 ### E-041 A bin.mjs comment breaks the AC-30 D2 check
 - when: 2026-12-03T17:04:56Z (T+527)
@@ -706,6 +709,7 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 3
 - fix: pending: the comment says the Hyperswarm constructor; bin.mjs is measured code, so the change waits until D has run
 - prevention: as E-039, and again after each fix
+- amend: 2026-12-03T17:39:42Z fixed in 5711305: the comment names the Hyperswarm constructor; AC-30 D2 prints one line.
 
 ### E-042 README lacks the statements D10, D22 and D28 ask for
 - when: 2026-12-03T17:04:59Z (T+527)
@@ -721,6 +725,7 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 5
 - fix: pending: README time log and section 6 state them
 - prevention: a decision that asks for a README statement gets the statement, or a TODO line in the README, when it is decided
+- amend: 2026-12-03T17:39:42Z fixed in 5711305: README states the seeder window, the S9 deviation, the overrun and the cuts.
 
 ### E-043 Ledger summary not pasted at G1, G2 and G3
 - when: 2026-12-03T17:04:59Z (T+527)
@@ -736,6 +741,7 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 2
 - fix: pending: the summary at G3, logged late
 - prevention: the gate dialog step pastes ledger-check.sh --summary before the gate row is written
+- amend: 2026-12-03T17:39:42Z fixed in 5711305: the summary after G3 is pasted, labelled late.
 
 ### E-044 Spec summary lines not updated with the amendments
 - when: 2026-12-03T17:04:59Z (T+527)
@@ -751,6 +757,7 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 2
 - fix: pending: the three summary lines, in the spec repo
 - prevention: an amendment to S11 or ACCEPTANCE.md also updates the lines that grep finds for 'D1 to D' and 'AC-1 to AC-'
+- amend: 2026-12-03T17:39:42Z fixed in the spec repo, 98f9419: the summary lines name no stale ranges.
 
 ### E-045 D run measured LAN connections; the warning of the human was dismissed
 - when: 2026-12-03T17:32:18Z (T+554)

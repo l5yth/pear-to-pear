@@ -1,0 +1,11 @@
+{
+  "scenario": "D-nat-nat",
+  "date": "2026-12-03",
+  "commit": "5711305",
+  "n_planned": 50,
+  "probe_uplink": "phone hotspot, DE",
+  "seeder_site": "other host, different LAN",
+  "seeder_nat": "consistent",
+  "notes": "TTFP_READY_AT is the time the human reported READY, an upper bound; one smoke trial connected over a path other than lan first",
+  "rerun_reason": "first run connected over a private address in all 50 trials (path lan): probe and seeder shared the home LAN; this run uses a seeder on another LAN (E-045, D34)"
+}
