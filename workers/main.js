@@ -14,6 +14,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// First statement: the `worker` mark (SPEC S4); only lib/clock.js reads a clock.
+const workerNs = require('../lib/clock.js').mono()
+
 const PearRuntime = require('pear-runtime') // pear-runtime on desktop; pear-mobile on mobile
 const Hyperswarm = require('hyperswarm')
 const Corestore = require('corestore')
@@ -22,6 +25,9 @@ const FramedStream = require('framed-stream')
 const path = require('bare-path')
 const dir = require('bare-storage')
 const { isBareKit } = require('which-runtime')
+const { Marks } = require('../lib/marks.js')
+const { seed } = require('../lib/seed.js')
+const { probe, codeOf } = require('../lib/probe.js')
 
 // mobile doesn't have the executable path (argv[0])
 // and the worker entry path (argv[1]) in the workers argv‘s
@@ -37,15 +43,48 @@ const updaterConfig = {
   app: argv(5) // argv[5] is undefined in mobile
 }
 
+// pear-to-pear configuration: the seventh positional, a JSON string (SPEC S5).
+// Absent on mobile and without --role, where the worker acts as the template.
+const config = JSON.parse(argv(6) || '{}')
+const origin = config.entry ? BigInt(config.entry) : workerNs
+const marks = new Marks(origin)
+marks.set('worker', Number(workerNs - origin))
+
 const pipe = new FramedStream(Bare.IPC)
+
+// An uncaught error in this thread would end the whole process without a
+// record (API gap G-1). For a probe, listeners registered before the store and
+// the swarm exist turn any such error, constructors included, into one error
+// record (E-015); once the trial runs, the trial sends it.
+let trial = null
+if (config.role === 'probe') {
+  const fail = (err) => {
+    if (trial !== null) return trial.fail(err)
+    trial = { fail: () => {} }
+    const facts = { outcome: 'error', error: codeOf(err), marks_ns: marks.toJSON() }
+    pipe.write('ttfp:record ' + JSON.stringify(facts))
+  }
+  Bare.on('uncaughtException', fail)
+  Bare.on('unhandledRejection', fail)
+}
+
 const store = new Corestore(path.join(updaterConfig.dir, 'pear-runtime', 'corestore'))
-const swarm = new Hyperswarm()
+const swarm = new Hyperswarm(config.bootstrap ? { bootstrap: config.bootstrap } : {})
+marks.take('swarm')
+// One replication handler for every connection, with or without updates (D3).
+swarm.on('connection', (connection) => store.replicate(connection))
+
+// The role starts in the tick the swarm was built in, before PearRuntime, so
+// the probe joins its topic before any await (SPEC S4 `join`, AC-5).
+const role = { swarm, store, config, marks, send: (message) => pipe.write(message) }
+if (config.role === 'seed') seed(role)
+if (config.role === 'probe') trial = probe(role)
+
 const pear = new PearRuntime({ ...updaterConfig, swarm, store })
 
 pear.updater.on('error', (err) => pipe.write('updater-error ' + err.message))
 
 if (updaterConfig.updates !== false) {
-  swarm.on('connection', (connection) => store.replicate(connection))
   swarm.join(pear.updater.drive.core.discoveryKey, {
     client: true,
     server: false

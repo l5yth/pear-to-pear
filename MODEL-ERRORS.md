@@ -264,6 +264,97 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - fix: WP2 working tree: the tests start the binary that bare-runtime resolves
 - prevention: API gap G-5 records the launcher behaviour
 
+### E-015 Malformed --bootstrap ends the probe process without a record
+- when: 2026-12-03T11:29:00Z (T+191)
+- phase: G2
+- agent: reviewer, claude-opus-5-5
+- class: E-SPEC
+- predicted: no
+- claim: bin.mjs:203 `bootstrap: cmd.flags.bootstrap ? cmd.flags.bootstrap.split(',') : null,`; workers/main.js:55 `const swarm = new Hyperswarm(config.bootstrap ? { bootstrap: config.bootstrap } : {})`, guarded only later at workers/main.js:66-68 "An uncaught error in this thread would end the whole process without a record (API gap G-1); a listener keeps the thread alive and sends one." `Bare.on('uncaughtException', (err) => trial.fail(err))`
+- truth: SPEC S5 Parent says "Every spawn that passes the storage check yields exactly one line", and S4 defines `error` as "anything else, with a code". `new Hyperswarm()` builds the DHT, whose constructor parses every bootstrap element synchronously and throws "Bootstrap node format is host:port" for any element without a port. A trailing comma (`--bootstrap 127.0.0.1:49737,`), an empty element or a missing port therefore throws in the worker before line 68 registers any listener. By G-1 that ends the whole process (exit 134 in the WP0 runs) with no record, and 134 is outside the 0/1/2/3 exit contract. Fix: bin.mjs checks each element as host:port before App exists and writes an `error` record, or the worker registers its listeners before it builds the swarm. Derived from source, not executed in this pass.
+- evidence: bin.mjs:203; workers/main.js:55, 68-69; node_modules/hyperswarm/index.js:40-41; node_modules/hyperdht/index.js:28-31; node_modules/dht-rpc/index.js:36, 1028-1032 (6.28.0); docs/API-GAPS.md:12 (G-1); docs/GROUND-TRUTH.md:41 (F4, exit 134 on a worker constructor throw)
+- caught_by: reviewer
+- landed: no
+- cost_min: 10
+- fix: n/a
+- prevention: none (proposed: a probe.test.sh case with `--bootstrap "$bs,"` that expects one error record and exit 1)
+
+### E-016 AC-27 exit-code tests omit timeout_sync and the exit 3 case
+- when: 2026-12-03T11:29:00Z (T+191)
+- phase: G2
+- agent: reviewer, claude-opus-5-5
+- class: E-SPEC
+- predicted: no
+- claim: test/probe.test.sh:18 "(AC-3, AC-4, AC-12, AC-27; AC-5 and AC-7 on the ok record)". The only timeout case is :136-137 `probe timeout test-timeout "$unseeded" TTFP_T_CONN_MS=2000 --out "$work/timeout.jsonl"` / `exits 'AC-27 a timeout exits 2' timeout 2`. The only exit 3 case is :160 `result "AC-4 a used storage directory exits 3 with one stderr line and no record (exit $code)" ...`
+- truth: ACCEPTANCE AC-27 reads: "AC-27 tests: exit 0 for ok, 2 for timeout_conn and timeout_sync, 1 for error, 3 for a non-empty storage directory." No test produces a timeout_sync record: no test sets TTFP_T_SYNC_MS (bin.mjs:85), and no test takes the timeout_sync returns at lib/probe.js:269 and :272. The exit 3 check carries only an AC-4 title. So `npm test 2>&1 | grep -E '^(not )?ok [0-9]+ - AC-27 '` shows neither case, and AC-27 is FAIL as a [test] criterion. A test-* probe against the real seeder with a small TTFP_T_SYNC_MS should reach timeout_sync without a mock.
+- evidence: ACCEPTANCE.md AC-27; test/probe.test.sh:124-160; bin.mjs:85, 181; lib/probe.js:268-272
+- caught_by: reviewer
+- landed: no
+- cost_min: 15
+- fix: n/a
+- prevention: none (proposed: an AC-27 timeout_sync case, and an AC-27 title on the exit 3 case)
+
+### E-017 AC-2 test checks a trace that seed.js writes about itself
+- when: 2026-12-03T11:29:00Z (T+191)
+- phase: G2
+- agent: reviewer, claude-opus-5-5
+- class: E-TEST
+- predicted: P18
+- claim: lib/seed.js:72-73 `await discovery.flushed()` / `if (trace) trace('flushed')`, :76-77 `if (trace) trace('ready')` / `send(...)`; test/integration.js:51 `send: (message) => sent.push({ message, before: steps.slice() })` and :62 `t.alike(sent[0].before, ['flushed', 'ready'], 'the announce had flushed when ready was sent')`
+- truth: seed.js pushes the 'flushed' step itself, on the line after the await, so the test never observes the discovery flush. Suppose seed.js:72 loses its `await`. Then `ttfp:ready` is sent before the announce has flushed, yet the trace still reads ['flushed', 'ready'] at send time and the closing client connect (test/integration.js:65-70) still succeeds. The AC-2 test passes on the exact regression it exists to catch. AC-2 needs the order asserted against `discovery.flushed()` itself: the test must record, outside seed.js, when the PeerDiscovery returned by the real `swarm.join` settles.
+- evidence: ACCEPTANCE.md AC-2; lib/seed.js:71-77; test/integration.js:44-70
+- caught_by: reviewer
+- landed: no
+- cost_min: 10
+- fix: n/a
+- prevention: none (proposed: a mutation check that drops the await at lib/seed.js:72 and requires the AC-2 test to fail)
+
+### E-018 A failed --out write leaves the probe running with no record and no watchdog
+- when: 2026-12-03T11:29:00Z (T+191)
+- phase: G2
+- agent: reviewer, claude-opus-5-5
+- class: E-SPEC
+- predicted: no
+- claim: bin.mjs:166-168 `if (written) return` / `written = true` / `clearTimeout(watchdog)`, then :179 `if (out) fs.appendFileSync(out, line)`; :193 `Bare.on('uncaughtException', (err) => writeRecord(parentFacts(codeOf(err))))`
+- truth: The code sets `written` and clears the watchdog before it writes the line. Suppose appendFileSync throws (an --out path in a missing directory, a full disk, no permission). The exception reaches the listener at :193, and its writeRecord call returns at once at :166. No line is written, nothing calls app.exit(), and the watchdog is already gone, so the process stays up with the worker's swarm open until a signal. SPEC S5 has the watchdog write an error record after WATCHDOG_MS and requires one line per spawn. bench.sh runs trials strictly in sequence (S5 Runner), so one such trial stalls the whole scenario. Fix: set `written` and clear the watchdog only after the write succeeds, and exit non-zero with one stderr line when the write fails. Derived from source, not executed in this pass.
+- evidence: bin.mjs:165-184, 193, 227-230; SPEC.md S5 "Parent" and "Runner"
+- caught_by: reviewer
+- landed: no
+- cost_min: 5
+- fix: n/a
+- prevention: none (proposed: a probe.test.sh case with `--out "$work/missing/x.jsonl"` that expects a prompt non-zero exit)
+- amend: 2026-12-03T11:35:36Z the errors in E-015 to E-018 were made by the builder (main session), claude-opus-5-5; the reviewer found them. Fixes in the WP2 working tree before the WP2 commit.
+
+### E-019 Fix for E-018 calls Bare.exit while the worker runs
+- when: 2026-12-03T11:35:36Z (T+198)
+- phase: G2
+- agent: builder, claude-opus-5-5
+- class: E-API
+- predicted: no
+- claim: bin.mjs writeRecord catch: `console.error(...could not be written...)` then `Bare.exit(1)` and `return`, with the App and its worker still running.
+- truth: The process printed the stderr line and stayed alive until the test's 30 s bound killed it (exit 137). Bare.exit(1) does not end the process while the worker thread runs; every other exit path closes the App first (`app.exit(code).finally(() => Bare.exit(code))`). The catch must take the same path with code 1.
+- evidence: test/probe.test.sh case "AC-27 an unwritable --out exits 1 at once", run of 11:35Z: "not ok 20 ... (exit 137)"
+- caught_by: test
+- landed: no
+- cost_min: 4
+- fix: WP2 working tree, before the WP2 commit
+- prevention: the bounded AC-27 test case
+
+### E-020 New process test cases omit TTFP_COMMIT
+- when: 2026-12-03T11:35:36Z (T+198)
+- phase: G2
+- agent: builder, claude-opus-5-5
+- class: E-TEST
+- predicted: no
+- claim: test/probe.test.sh: `"$bare" "$bin" --role probe --target "$target" --bootstrap "$bs," --scenario test-badbs ...` without the environment the probe() helper sets.
+- truth: Without TTFP_COMMIT the record's commit is null and test/check-record.js rejects it ("schema: commit"), so the malformed-bootstrap case failed for a test reason, not a product one. Direct calls need the same TTFP_COMMIT as the helper.
+- evidence: run of 11:35Z: "not ok 19 - AC-3 a malformed --bootstrap appends one error record", "# check-record: schema: commit"
+- caught_by: test
+- landed: no
+- cost_min: 2
+- fix: WP2 working tree, before the WP2 commit
+- prevention: none
+
 ## Entry template
 
 ```

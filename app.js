@@ -1,9 +1,25 @@
+// SPDX-FileCopyrightText: 2026-2027 Afri Blanck (@l5yth)
+// SPDX-FileCopyrightText: Holepunch Inc
+// SPDX-License-Identifier: Apache-2.0
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
 const FramedStream = require('framed-stream')
 const PearRuntime = require('pear-runtime')
 const ReadyResource = require('ready-resource')
 
 module.exports = class App extends ReadyResource {
-  constructor({ dir, app, updates, version, upgrade, name }) {
+  constructor({ dir, app, updates, version, upgrade, name, config }) {
     super()
 
     this.dir = dir
@@ -12,6 +28,8 @@ module.exports = class App extends ReadyResource {
     this.version = version
     this.upgrade = upgrade
     this.name = name
+    // pear-to-pear configuration as a JSON string, the seventh positional (SPEC S5).
+    this.config = config
 
     this.IPC = null
     this.pipe = null
@@ -24,7 +42,8 @@ module.exports = class App extends ReadyResource {
       this.upgrade,
       this.name,
       this.dir,
-      this.app || ''
+      this.app || '',
+      this.config || ''
     ])
     this.pipe = new FramedStream(this.IPC)
 
@@ -64,6 +83,12 @@ module.exports = class App extends ReadyResource {
 
     if (message === 'pear:updateApplied') {
       this.emit('update-applied')
+      return
+    }
+
+    // pear-to-pear worker messages: `ttfp:ready <key> ...` and `ttfp:record <json>`.
+    if (message.startsWith('ttfp:')) {
+      this.emit('ttfp', message)
       return
     }
 

@@ -24,6 +24,12 @@ locked ones in `docs/GROUND-TRUTH.md`.
 - exists: the README documents `node.on('bootstrap')`; no `emit('bootstrap')` exists in `index.js` or `lib/`. `fullyBootstrapped()` and the `ready` event are the working hooks (F10).
 - source: node_modules/dht-rpc/README.md:159-161 (6.28.0); node_modules/dht-rpc/index.js:239-246
 
+### G-5 The npm `bare` launcher swallows termination signals
+
+- needed: stopping a Bare process started through `node_modules/.bin/bare` (or `npm start`) with `kill <pid>`, as a runner, a test or a service manager does.
+- exists: the launcher is a Node script that spawns the platform binary with `suppressSignals: true`; it ignores SIGTERM, SIGINT, SIGHUP, SIGPIPE, SIGUSR1 and SIGUSR2 and forwards none. Only a signal to the whole process group reaches Bare. `require('bare-runtime')()` returns the binary itself.
+- source: node_modules/bare-runtime/bin/bare:2-6; node_modules/bare-runtime/lib/spawn.js:31-40, 54 (1.38.0)
+
 ### G-4 hyperdht-stats `toString()` prints the address its comment says it omits
 
 - needed: a stats summary that can be shared without the host's public address.

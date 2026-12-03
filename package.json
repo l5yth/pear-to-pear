@@ -7,7 +7,7 @@
   "upgrade": "pear://brc71wpo4qc3k8baoxxqyzxpu5jjgyey5xukfpfyjgnr8azfe8sy",
   "scripts": {
     "format": "prettier . --write",
-    "test": "sh scripts/tripwire.sh && sh scripts/ledger-check.sh && sh test/ledger.test.sh && brittle-bare test/index.js",
+    "test": "sh scripts/tripwire.sh && sh scripts/ledger-check.sh && sh test/ledger.test.sh && brittle-bare test/index.js && brittle-bare test/integration.js && sh test/probe.test.sh",
     "lint": "prettier . --check && lunte",
     "coverage": "rm -f coverage/coverage-final.json && brittle-bare --coverage test/index.js && sh scripts/coverage-check.sh",
     "docs:check": "sh scripts/docs-check.sh",
