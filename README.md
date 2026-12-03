@@ -132,14 +132,14 @@ Counts from [MODEL-ERRORS.md](MODEL-ERRORS.md).
 
 | Entries | Predicted | Unpredicted | cost_min total |
 | ------: | --------: | ----------: | -------------: |
-|      34 |         4 |          30 |            162 |
+|      35 |         4 |          31 |            167 |
 
 | Class   | Entries |
 | ------- | ------: |
 | E-API   |       2 |
 | E-FACT  |       5 |
 | E-SPEC  |       8 |
-| E-MEAS  |       5 |
+| E-MEAS  |       6 |
 | E-TEST  |       9 |
 | E-SCOPE |       0 |
 | E-PROC  |       5 |
@@ -148,7 +148,7 @@ Counts from [MODEL-ERRORS.md](MODEL-ERRORS.md).
 | ---------------------- | ------: |
 | reviewer               |      12 |
 | source-read            |       8 |
-| sanity                 |       5 |
+| sanity                 |       6 |
 | test                   |       4 |
 | runtime                |       3 |
 | doc-check, source-read |       1 |

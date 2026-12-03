@@ -447,6 +447,7 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 10
 - fix: pending the human's decision (bounding the wait changes measured code)
 - prevention: none
+- amend: 2026-12-03T15:07:00Z fixed in c004718: the post-sync wait is bounded by the sync deadline.
 
 ### E-027 C-wan-open opens with four failures and no record of the S6 seeder wait
 - when: 2026-12-03T13:07:57Z (T+290)
@@ -477,6 +478,7 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 3
 - fix: n/a
 - prevention: none (proposed: `$(uname -n)` in AC-8)
+- amend: 2026-12-03T15:07:00Z fixed in the spec repo, efbaab3: AC-8 uses uname -n.
 
 ### E-029 No commit carries Co-Authored-By, so the AC-19 check is empty
 - when: 2026-12-03T13:07:57Z (T+290)
@@ -492,6 +494,7 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 5
 - fix: n/a
 - prevention: none (proposed: ledger-check.sh flags a commit since T0 without a Co-Authored-By trailer)
+- amend: 2026-12-03T15:07:00Z fixed in the spec repo, efbaab3: AC-19 is attested by the human at G5; the spec CLAUDE.md drops Co-Authored-By from suggested messages.
 
 ### E-030 conn is stamped after store.replicate has run
 - when: 2026-12-03T13:07:57Z (T+290)
@@ -507,6 +510,7 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 5
 - fix: n/a
 - prevention: none
+- amend: 2026-12-03T15:07:00Z fixed in c004718: replication registers after the role; scenarios A and C were run again at c004718.
 
 ### E-031 bench.sh checks the line count against its argument, not n_planned
 - when: 2026-12-03T13:07:57Z (T+290)
@@ -522,6 +526,7 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 2
 - fix: n/a
 - prevention: none
+- amend: 2026-12-03T15:07:00Z fixed in c004718: bench.sh refuses an n other than n_planned.
 
 ### E-032 The address guard of meta.sh and T8 miss compressed IPv6
 - when: 2026-12-03T13:07:57Z (T+290)
@@ -537,6 +542,7 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 3
 - fix: n/a
 - prevention: none
+- amend: 2026-12-03T15:07:00Z fixed in c004718 for meta.sh; T8 keeps the Appendix A pattern, a change there needs the human (SPEC S10.10).
 
 ### E-033 README section 6 has no install line and carries a prose line
 - when: 2026-12-03T13:07:57Z (T+290)
@@ -552,6 +558,7 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 2
 - fix: n/a
 - prevention: none
+- amend: 2026-12-03T15:07:00Z fixed in c004718: README section 6 has the install line and the probe command.
 
 ### E-034 E-024 says landed: no although the overlapping stack shipped in 5e873a4
 - when: 2026-12-03T13:07:57Z (T+290)
@@ -567,6 +574,23 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 1
 - fix: n/a
 - prevention: none
+- amend: 2026-12-03T15:07:00Z fixed in c004718: the amend line on E-024.
+
+### E-035 Diagnostic script left a testnet and a seeder running through the measurements
+- when: 2026-12-03T14:56:26Z (T+398)
+- phase: WP5
+- agent: builder, claude-opus-5-5
+- class: E-MEAS
+- predicted: no
+- claim: scratch term-check.sh started `"$bare" "$wt/scripts/testnet.mjs"` and `"$bare" "$wt/bin.mjs" --role seed ...` with bare=node_modules/.bin/bare, then `kill -KILL "$sp"` and `kill -KILL "$tp"` when SIGTERM did not stop them.
+- truth: node_modules/.bin/bare is the npm launcher (E-014); SIGKILL ended the launchers and orphaned the platform binaries, a ten-node testnet and a seeder on loopback, which ran from 11:10:53Z to 14:56:26Z: through both A runs, the first C run and the first ten trials of the C re-run. They were idle and on loopback only; their effect on the measured timings is likely small and was not measured. Cleanup was never checked.
+- evidence: `ps -o pid,lstart,args` for PIDs 1190283 (scripts/testnet.mjs) and 1190498 (bin.mjs --role seed), started 2026-12-03T11:10:53Z
+- caught_by: sanity
+- landed: no
+- cost_min: 5
+- fix: n/a (processes stopped 14:56:26Z)
+- prevention: diagnostics start the platform binary from require('bare-runtime')() and check with pgrep that nothing they started survives
+- amend: 2026-12-03T14:57:00Z a third orphan of the same kind: scratchpad/uncaught/sig.js (a 1 s interval timer), started 11:11:32Z by sig-check.sh through the launcher, stopped 14:57Z. No other Bare process of this session remains besides the running C probe.
 
 ## Entry template
 

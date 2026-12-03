@@ -70,6 +70,27 @@ if [ -z "${TTFP_DATA:-}" ] &&
   exit 2
 fi
 
+# SPEC S6 for a public seeder (no bootstrap list): READY at least 2 min before
+# trial 1. TTFP_READY_AT holds the UTC time of the seeder's READY line; the
+# run waits out the rest of the 2 min (E-027). Temp runs (TTFP_DATA) skip it.
+if [ -z "$bootstrap" ] && [ -z "${TTFP_DATA:-}" ]; then
+  if [ -z "${TTFP_READY_AT:-}" ]; then
+    echo 'bench: set TTFP_READY_AT to the UTC time of the seeder READY line (SPEC S6)' >&2
+    exit 2
+  fi
+  ready=$(date -u -d "$TTFP_READY_AT" +%s 2>/dev/null ||
+    date -u -j -f %Y-%m-%dT%H:%M:%SZ "$TTFP_READY_AT" +%s 2>/dev/null)
+  if [ -z "$ready" ]; then
+    echo "bench: TTFP_READY_AT '$TTFP_READY_AT' is not a UTC time like 2026-12-03T14:46:00Z" >&2
+    exit 2
+  fi
+  settle=$((ready + 120 - $(date -u +%s)))
+  if [ "$settle" -gt 0 ]; then
+    echo "bench: the seeder has been READY for less than 2 min; waiting ${settle} s (SPEC S6)" >&2
+    sleep "$settle"
+  fi
+fi
+
 # The platform binary: the npm launcher swallows signals (API gap G-5).
 bare=$(node -p "require('$root/node_modules/bare-runtime')()") || exit 2
 commit=$(git -C "$root" rev-parse --short HEAD)
