@@ -16,7 +16,7 @@ How to add an entry: `scripts/err.sh "<claim>" "<truth>"`, or copy the template 
 | G0 Kickoff | 2026-12-03T08:36:47Z | 0:18 | pass; D1 to D16 answered, D16 "Afri Blanck (@l5yth)" | not installed yet (WP0) |
 | G1 Ground truth | 2026-12-03T10:31:35Z | 2:13 | pass; boots with the real upgrade link; GROUND-TRUTH 26 confirmed, F23 and F26 amended in S3 (Cause: spec) | ok |
 | G2 Floor | 2026-12-03T11:46:23Z | 3:28 | pass; AC-1 to AC-7; reviewer pass 1 filed (E-015 to E-018) and fixed; no S9 cuts, `sync` stays (D22) | ok |
-| G3 Data | | | | |
+| G3 Data | 2026-12-03T16:27:00Z | 8:09 | pass (answered 15:23Z, logged when the data commit e79927c landed); A-testnet and C-wan-open 100/100 ok at c004718, both first runs replaced whole (AC-23); E-027 fixed in 989ac8b; hard stop extended (D28), third break (D29); B, D and WP6 stay planned | ok |
 | G4 Ship | | | | |
 | G5 Publish | | | | |
 

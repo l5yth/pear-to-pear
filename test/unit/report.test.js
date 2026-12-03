@@ -448,6 +448,7 @@ test('AC-20 the time log: timed gates with T+, T0, the breaks, build time withou
       '- T0: 2026-12-03T08:17:50Z',
       '- Break (D21): 60 min; every later gate deadline and the hard stop moved by +60 min',
       '- Break (D27): 96 min; every later gate deadline and the hard stop moved by +96 min',
+      '- Break (D29): 56 min; every later gate deadline and the hard stop moved by +56 min',
       '- Build time: 2:28 (G2 Floor at T+3:28, minus 60 min of breaks)'
     ].join('\n')
   )
@@ -471,6 +472,9 @@ test('AC-20 the time log: timed gates with T+, T0, the breaks, build time withou
   // A gate after the second break subtracts both breaks.
   const late = variant('| 2026-12-03T11:46:23Z |', '| 2026-12-03T15:00:00Z |')
   t.ok(late[1].endsWith('- Build time: 4:06 (G2 Floor at T+6:42, minus 156 min of breaks)'))
+  // A gate after the third break subtracts all three.
+  const later = variant('| 2026-12-03T11:46:23Z |', '| 2026-12-03T16:30:00Z |')
+  t.ok(later[1].endsWith('- Build time: 4:40 (G2 Floor at T+8:12, minus 212 min of breaks)'))
   // Before the break ended, nothing is subtracted.
   const early = variant(/\| 2026-12-03T1[01]:\d\d:\d\dZ \|/g, '| |')
   t.ok(early[1].endsWith('- Build time: 0:18 (G0 Kickoff at T+0:18)'))

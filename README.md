@@ -175,11 +175,13 @@ TODO(human)
 | G0 Kickoff      | 2026-12-03T08:36:47Z | 0:18 |
 | G1 Ground truth | 2026-12-03T10:31:35Z | 2:13 |
 | G2 Floor        | 2026-12-03T11:46:23Z | 3:28 |
+| G3 Data         | 2026-12-03T16:27:00Z | 8:09 |
 
 - T0: 2026-12-03T08:17:50Z
 - Break (D21): 60 min; every later gate deadline and the hard stop moved by +60 min
 - Break (D27): 96 min; every later gate deadline and the hard stop moved by +96 min
-- Build time: 2:28 (G2 Floor at T+3:28, minus 60 min of breaks)
+- Break (D29): 56 min; every later gate deadline and the hard stop moved by +56 min
+- Build time: 4:37 (G3 Data at T+8:09, minus 212 min of breaks)
 
 <!-- END GENERATED timelog -->
 <!-- prettier-ignore-end -->
