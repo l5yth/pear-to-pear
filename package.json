@@ -1,6 +1,6 @@
 {
   "name": "pear-to-pear",
-  "version": "0.0.0-rc.0",
+  "version": "0.1.0",
   "description": "Time to first peer on Pear: a Hyperswarm and Hypercore probe for connection success, time to first peer and sync latency.",
   "private": true,
   "bin": "bin.mjs",

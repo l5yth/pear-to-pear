@@ -5,7 +5,7 @@
 
 ## What this is
 
-TODO(human)
+A Pear app that measures time to first peer (TTFP) on Hyperswarm. A cold probe joins a Hypercore's discovery topic, and the app records connection success, TTFP, time to first block and time to full sync, together with the path class and NAT class. It covers four scenarios: local testnet, LAN, open WAN, and NAT to NAT.
 
 ## Result table
 
@@ -131,7 +131,7 @@ TODO(human)
 
 ## What I would change in P2P Core in 90 days
 
-TODO(human)
+I would not touch the protocol in 90 days. I do not understand it well enough yet. 1) I would work on instrumentation: hyperdht's connect path emits no events and the client relay path counts none - we could add trace hooks there. 2) a harness that runs continuously and reports connection success, time to first peer, time to first block and sync latency per NAT pair. 3) a public benchmark page for Pear with reliability targets per NAT class, using libp2p's measured ~70% hole-punch success as the outside reference.
 
 ## Built with AI tools
 
