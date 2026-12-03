@@ -14,7 +14,7 @@ How to add an entry: `scripts/err.sh "<claim>" "<truth>"`, or copy the template 
 | Gate | Time (UTC) | T+ | Decision | `ledger-check.sh` |
 |---|---|---|---|---|
 | G0 Kickoff | 2026-12-03T08:36:47Z | 0:18 | pass; D1 to D16 answered, D16 "Afri Blanck (@l5yth)" | not installed yet (WP0) |
-| G1 Ground truth | | | | |
+| G1 Ground truth | 2026-12-03T10:31:35Z | 2:13 | pass; boots with the real upgrade link; GROUND-TRUTH 26 confirmed, F23 and F26 amended in S3 (Cause: spec) | ok |
 | G2 Floor | | | | |
 | G3 Data | | | | |
 | G4 Ship | | | | |
@@ -143,6 +143,126 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 2
 - fix: n/a
 - prevention: rule: dialog text names the step; the command sits in a code block of the message before the dialog
+
+### E-007 Wrong shifted G2 deadline in the D21 note
+- when: 2026-12-03T10:33:46Z (T+136)
+- phase: G1
+- agent: builder, claude-opus-5-5
+- class: E-FACT
+- predicted: no
+- claim: SPEC S9 note written for D21: "G2 3:55 (11:12:50Z), hard 3:10 (11:27:50Z)"
+- truth: G2 "Latest" is 1:55, so +60 min gives 2:55 (11:12:50Z); the clock time was right, the T+ value was not.
+- evidence: SPEC.md S9 table row G2 "1:55, hard 2:10"; D21 note under S9
+- caught_by: sanity
+- landed: no
+- cost_min: 1
+- fix: SPEC S9 note corrected in the spec worktree before any commit
+- prevention: none
+
+### E-008 Probe test helper clobbers a global and relies on prefix assignments
+- when: 2026-12-03T10:43:23Z (T+145)
+- phase: WP2
+- agent: builder, claude-opus-5-5
+- class: E-TEST
+- predicted: no
+- claim: test/probe.test.sh: `probe() { name=$1 scenario=$2 target=$3 ...` and calls such as `TTFP_T_CONN_MS=2000 probe timeout test-timeout "$unseeded" --out ...`
+- truth: POSIX sh has no local variables, so `target=$3` overwrote the seeder key every later case used; and assignments in front of a shell function are not reliably exported to the commands it runs (POSIX leaves it unspecified), so the injected timeouts might never reach the probe process. Fixed before the first run: prefixed helper variables and an explicit env(1) argument.
+- evidence: POSIX.1-2017 XCU 2.9.1 (variable assignments before a function); test/probe.test.sh probe() before the fix
+- caught_by: source-read
+- landed: no
+- cost_min: 3
+- fix: WP2 working tree, before the first run
+- prevention: helper variables carry a p_ prefix; environment passed through env(1)
+
+### E-009 Ledger rule misapplied to an error caught before running
+- when: 2026-12-03T10:43:23Z (T+145)
+- phase: WP2
+- agent: builder, claude-opus-5-5
+- class: E-PROC
+- predicted: no
+- claim: Message to the human: "Neither has run yet, so no ledger entry is needed."
+- truth: SPEC S10.1 counts any false or non-functional output "whether or not it reached a commit", and S10.6 requires the entry before the change. The E-008 defects were fixed first and logged after; this entry and E-008 restore the record.
+- evidence: SPEC.md S10.1, S10.6; session message at 10:42Z
+- caught_by: source-read
+- landed: no
+- cost_min: 2
+- fix: E-008 filed
+- prevention: none
+
+### E-010 Mutation harness counted runner failures as kills
+- when: 2026-12-03T11:01:00Z (T+163)
+- phase: WP1
+- agent: builder (WP1 subagent), claude-opus-5-5
+- class: E-TEST
+- predicted: P18
+- claim: scratch mutate.sh: `if node_modules/.bin/brittle-bare test/index.js >/dev/null 2>&1; then SURVIVED else killed`, reported as "30 of 30 killed".
+- truth: brittle-bare needs `bare` on PATH; every run ended with "env: 'bare': No such file or directory", so no mutation was tested. The rerun with PATH set, a passing baseline first, and a kill counted only on a `not ok` line also gave 30 of 30.
+- evidence: node_modules/brittle/brittle-bare.js:1 (`#!/usr/bin/env bare`)
+- caught_by: sanity
+- landed: no
+- cost_min: 5
+- fix: n/a (scratch harness, rerun)
+- prevention: every mutation run starts with a passing baseline
+
+### E-011 The docs gate "zero undocumented doclets" cannot be met
+- when: 2026-12-03T10:52:00Z (T+154)
+- phase: WP1
+- agent: planner (kickoff, main session), claude-opus-5-5
+- class: E-FACT
+- predicted: no
+- claim: ACCEPTANCE.md AC-28: "fails on any doclet marked `undocumented`"; SPEC D18: "`jsdoc -X` reports zero undocumented doclets".
+- truth: jsdoc 4.0.5 marks both the class and the constructor doclet of a documented class undocumented after merging, and lists every object key, destructured parameter, local and export alias as undocumented, so the literal rule fails on any code. The working gate counts functions, classes and top-level constants without a JSDoc comment (scripts/docs-check.sh).
+- evidence: node_modules/jsdoc/lib/jsdoc/src/visitor.js:321-337
+- caught_by: source-read
+- landed: no
+- cost_min: 10
+- fix: scripts/docs-check.sh; AC-28 and D18 wording pending the human's confirmation
+- prevention: gate mutation cases in WP1
+
+### E-012 JSDoc types in probe.js and seed.js do not parse in jsdoc
+- when: 2026-12-03T11:05:45Z (T+168)
+- phase: WP2
+- agent: builder, claude-opus-5-5
+- class: E-SPEC
+- predicted: no
+- claim: lib/probe.js and lib/seed.js: `@param {(message: string) => void} ctx.send`, `@returns {Promise<T | typeof TIMEOUT>}`, `@returns {{finished: Promise<void>, fail: (err: any) => void}}`
+- truth: jsdoc 4.0.5 parses neither arrow-function types nor `typeof`; `npm run docs:check` stops with "Unable to parse a tag's type expression" at probe.js:76, 83, 92, 107 and seed.js:35, 50, so the D18 gate fails. Function types need `@callback` typedefs.
+- evidence: npm run docs:check output, 2026-12-03T11:05Z
+- caught_by: test
+- landed: no
+- cost_min: 5
+- fix: WP2 working tree, before any commit
+- prevention: docs:check runs before each bucket checkpoint
+
+### E-013 seed.js takes marks the Marks class rejects
+- when: 2026-12-03T11:05:45Z (T+168)
+- phase: WP2
+- agent: builder, claude-opus-5-5
+- class: E-API
+- predicted: no
+- claim: lib/seed.js: `marks.take('flushed')` and `marks.take('ready')`
+- truth: lib/marks.js `take(name)` calls `known(name)`, which throws a TypeError for any name outside MARKS (lib/marks.js:74-76, 120-128); the seeder would have crashed after its announce flushed and never sent ttfp:ready. The order evidence for AC-2 needs its own hook.
+- evidence: lib/marks.js:74-76, 120-128
+- caught_by: source-read
+- landed: no
+- cost_min: 4
+- fix: WP2 working tree, before the first run: an optional `trace` callback in the role context
+- prevention: WP2 code is run against the WP1 modules before the checkpoint
+
+### E-014 Test cleanup assumed node_modules/.bin/bare passes signals on
+- when: 2026-12-03T11:12:04Z (T+174)
+- phase: WP2
+- agent: builder, claude-opus-5-5
+- class: E-FACT
+- predicted: no
+- claim: test/probe.test.sh: `bare="$here/node_modules/.bin/bare"`, background testnet and seeder started with it, cleanup `for p in $pids; do kill "$p" 2>/dev/null; done; wait`
+- truth: node_modules/.bin/bare is a Node launcher that spawns the platform binary with `suppressSignals: true`: it ignores SIGTERM, SIGINT and SIGHUP and forwards none, so `kill <pid>` never reaches Bare and `wait` blocked until the 200 s timeout killed the test. All 16 checks had passed before the hang. The real binary comes from `require('bare-runtime')()`.
+- evidence: node_modules/bare-runtime/bin/bare:2-6; node_modules/bare-runtime/lib/spawn.js:31-40; probe.test.sh run of 11:08Z, 3:20 wall time under `timeout 200`
+- caught_by: runtime
+- landed: no
+- cost_min: 8
+- fix: WP2 working tree: the tests start the binary that bare-runtime resolves
+- prevention: API gap G-5 records the launcher behaviour
 
 ## Entry template
 
