@@ -15,7 +15,7 @@ How to add an entry: `scripts/err.sh "<claim>" "<truth>"`, or copy the template 
 |---|---|---|---|---|
 | G0 Kickoff | 2026-12-03T08:36:47Z | 0:18 | pass; D1 to D16 answered, D16 "Afri Blanck (@l5yth)" | not installed yet (WP0) |
 | G1 Ground truth | 2026-12-03T10:31:35Z | 2:13 | pass; boots with the real upgrade link; GROUND-TRUTH 26 confirmed, F23 and F26 amended in S3 (Cause: spec) | ok |
-| G2 Floor | | | | |
+| G2 Floor | 2026-12-03T11:46:23Z | 3:28 | pass; AC-1 to AC-7; reviewer pass 1 filed (E-015 to E-018) and fixed; no S9 cuts, `sync` stays (D22) | ok |
 | G3 Data | | | | |
 | G4 Ship | | | | |
 | G5 Publish | | | | |
@@ -218,6 +218,7 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 10
 - fix: scripts/docs-check.sh; AC-28 and D18 wording pending the human's confirmation
 - prevention: gate mutation cases in WP1
+- amend: 2026-12-03T11:46:23Z the human confirmed the enforced rule at G2; ACCEPTANCE AC-28 and SPEC D18 amended in the spec worktree.
 
 ### E-012 JSDoc types in probe.js and seed.js do not parse in jsdoc
 - when: 2026-12-03T11:05:45Z (T+168)
@@ -353,6 +354,66 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - landed: no
 - cost_min: 2
 - fix: WP2 working tree, before the WP2 commit
+- prevention: none
+
+### E-021 Wrong T+ width in the AC-20 test
+- when: 2026-12-03T12:07:00Z (T+229)
+- phase: WP4
+- agent: builder (WP4 subagent), claude-opus-5-5
+- class: E-TEST
+- predicted: no
+- claim: `includes('| G0 Kickoff      | 2026-12-03T08:36:47Z |  n/a |')`
+- truth: With every T+ cell `n/a`, the column is 3 wide.
+- evidence: first run, "not ok 9 - expected truthy value"
+- caught_by: test
+- landed: no
+- cost_min: 1
+- fix: WP4 working tree
+- prevention: none
+
+### E-022 Mutation harness reported crashes as survivors
+- when: 2026-12-03T12:14:00Z (T+236)
+- phase: WP4
+- agent: builder (WP4 subagent), claude-opus-5-5
+- class: E-TEST
+- predicted: P18
+- claim: "SURVIVED blank lines skipped", "SURVIVED record scenario equals file", "SURVIVED outside text kept"
+- truth: Each run exited 134 with "Uncaught (in promise)" from the mutated code. brittle prints no `not ok` for a test that throws, so a crash is a kill, not a survivor.
+- evidence: scratch mutate-one.js, "status 134"
+- caught_by: sanity
+- landed: no
+- cost_min: 3
+- fix: n/a (scratch harness)
+- prevention: a crash counts as a kill
+
+### E-023 Fixture data files without licence headers
+- when: 2026-12-03T12:16:00Z (T+238)
+- phase: WP4
+- agent: builder (WP4 subagent), claude-opus-5-5
+- class: E-SPEC
+- predicted: no
+- claim: five `test/fixtures/report/*.jsonl` and `*.meta.json` files with no headers
+- truth: AC-15 excludes only `\.json$`, so the `.jsonl` files print MISSING, and REUSE.toml covers none of them. Replaced by `test/fixtures/report/records.js`; the five files are deleted.
+- evidence: ACCEPTANCE.md AC-15
+- caught_by: source-read
+- landed: no
+- cost_min: 5
+- fix: WP4 working tree
+- prevention: none
+
+### E-024 Stage chart stacks overlapping stages
+- when: 2026-12-03T11:58:00Z (T+220)
+- phase: planning
+- agent: planner, claude-fable-5-2 (chat)
+- class: E-MEAS
+- predicted: no
+- claim: SPEC S5 "one stacked bar per scenario from stage p50s"
+- truth: bootstrap overlaps discover, and sync includes first_block, so the length of the stack is not a duration. Built as specified, with a caption that names the overlap; whether to stack only the sequential stages is the human's decision.
+- evidence: SPEC S4 Marks, Metrics
+- caught_by: source-read
+- landed: no
+- cost_min: 5
+- fix: pending
 - prevention: none
 
 ## Entry template

@@ -14,10 +14,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Unit tests of the pure modules in lib/ (WP1), one file per module.
+// Unit tests of the pure modules in lib/ (WP1, WP4), one file per module.
 require('./unit/config.test.js')
 require('./unit/clock.test.js')
 require('./unit/marks.test.js')
 require('./unit/record.test.js')
 require('./unit/stats.test.js')
 require('./unit/pathclass.test.js')
+require('./unit/report.test.js')

@@ -1,212 +1,186 @@
-# hello-pear-bare
+<!-- SPDX-FileCopyrightText: 2026-2027 Afri Blanck (@l5yth) -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 
-> Pear Hello World for Standalone Bare Processes with `pear-runtime` worker
+# pear-to-pear
 
-End-to-end boilerplate for embedding [pear-runtime] into the [Bare] worker of a [Bare] CLI with peer-to-peer OTA update support.
+## What this is
 
-This boilerplate uses the companion [`hello-pear-worker`][hello-pear-worker] as a reusable cross-platform local backend. Keeping networking, storage and updates in a separate worker lets mobile apps, desktop UIs and standalone Bare applications share the same backend implementation while each parent owns its platform-specific interface.
+TODO(human)
 
-- Peer-to-Peer deployment with [pear][pear-docs] CLI
-- Peer-to-Peer Over-the-Air updates with [`pear-runtime`][pear-runtime] module
-- Bare worker process via `PearRuntime.run(...)`
-- Cross-platform standalone distributables via [`bare-build`][bare-build]
+## Result table
 
-## Table of Contents
+<!-- prettier-ignore-start -->
+<!-- BEGIN GENERATED results -->
 
-- [Related Repositories](#related-repositories)
-- [OS Support](#os-support)
-- [Requirements](#requirements)
-- [Development](#development)
-  - [Install Dependencies](#install-dependencies)
-  - [Create an upgrade link](#create-an-upgrade-link)
-  - [Start](#start)
-- [Architecture](#architecture)
-  - [Updates](#updates)
-  - [Workers](#workers)
-- [Peer-to-Peer Deployments](#peer-to-peer-deployments)
-- [Installing Distributables](#installing-distributables)
-- [Scripts](#scripts)
-  - [Signing Standalones](#signing-standalones)
-- [Project Structure](#project-structure)
-- [Troubleshooting](#troubleshooting)
+Outcomes; n counts every trial started.
 
-## Related Repositories
+| Scenario   |            n | Connection success | Sync success |
+| ---------- | -----------: | -----------------: | -----------: |
+| A-testnet  | No data yet. |                    |              |
+| B-lan      | No data yet. |                    |              |
+| C-wan-open | No data yet. |                    |              |
+| D-nat-nat  | No data yet. |                    |              |
 
-Pear has official templates for desktop, terminal, short-lived CLI, and mobile apps. See [Start from a template][from-a-template] to compare them and pick the one that matches what you're shipping.
+Latency in ms; m counts the trials in which the metric exists; p95 is n/a for m < 20.
 
-## OS Support
+| Scenario   | Metric       |   m | p50 | p95 | max |
+| ---------- | ------------ | --: | --: | --: | --: |
+| A-testnet  | No data yet. |     |     |     |     |
+| B-lan      | No data yet. |     |     |     |     |
+| C-wan-open | No data yet. |     |     |     |     |
+| D-nat-nat  | No data yet. |     |     |     |     |
 
-- **macOS** — arm64, x64
-- **Linux** — arm64, x64
-- **Windows** — arm64, x64
+Stage p50 in ms.
 
-## Requirements
+| Scenario   |         boot | bootstrap | discover | connect | first_block | sync |
+| ---------- | -----------: | --------: | -------: | ------: | ----------: | ---: |
+| A-testnet  | No data yet. |           |          |         |             |      |
+| B-lan      | No data yet. |           |          |         |             |      |
+| C-wan-open | No data yet. |           |          |         |             |      |
+| D-nat-nat  | No data yet. |           |          |         |             |      |
 
-- `npm` via [Node.js][nodejs]
-- [pear][pear-docs] - `npx pear`
+Path class of the first topic connection; trials with a connection.
 
-## Development
+| Scenario   |        local | lan | open | punched | unknown |
+| ---------- | -----------: | --: | ---: | ------: | ------: |
+| A-testnet  | No data yet. |     |      |         |         |
+| B-lan      | No data yet. |     |      |         |         |
+| C-wan-open | No data yet. |     |      |         |         |
+| D-nat-nat  | No data yet. |     |      |         |         |
 
-### Install Dependencies
+NAT class of the probe; every trial.
 
-```sh
-npm install
-```
+| Scenario   |         open | consistent | random | unknown |
+| ---------- | -----------: | ---------: | -----: | ------: |
+| A-testnet  | No data yet. |            |        |         |
+| B-lan      | No data yet. |            |        |         |
+| C-wan-open | No data yet. |            |        |         |
+| D-nat-nat  | No data yet. |            |        |         |
 
-### Create an upgrade link
+Conditions from `data/<scenario>.meta.json`.
 
-This template expects `package.json` to contain a valid `pear://` link in the `upgrade` field. If it still contains the placeholder `pear://<YOUR_KEY_HERE>`, startup will fail with `INVALID_URL`.
+| Scenario   | Date          | Commit | Planned n | Probe uplink | Seeder site | Seeder NAT |
+| ---------- | ------------- | ------ | --------: | ------------ | ----------- | ---------- |
+| A-testnet  | No meta file. |        |           |              |             |            |
+| B-lan      | No meta file. |        |           |              |             |            |
+| C-wan-open | No meta file. |        |           |              |             |            |
+| D-nat-nat  | No meta file. |        |           |              |             |            |
 
-Create a link with [`pear touch`](https://docs.pears.com/reference/cli.html#pear-touch-flags-channel):
+<!-- END GENERATED results -->
+<!-- prettier-ignore-end -->
 
-```sh
-pear touch
-```
+## Stage chart
 
-Copy the generated `pear://...` link into the `upgrade` field in `package.json`.
+<!-- prettier-ignore-start -->
+<!-- BEGIN GENERATED chart -->
 
-### Start
+![Stage p50 per scenario in ms](docs/stages.svg)
 
-Start app in development mode:
+<!-- END GENERATED chart -->
+<!-- prettier-ignore-end -->
 
-```sh
-npm start
-```
+## Definition of TTFP
 
-By default this repo starts with `--no-updates` in development to avoid local dev binaries being swapped while you iterate.
+- `ttfp_ms = conn - join`, on the monotonic clock of the probe process (`bare-hrtime`, ns).
+- `join`: `swarm.join(topic, { client: true, server: false })` has returned, in the same tick as `new Hyperswarm()`; topic `Hypercore.discoveryKey(key)`.
+- `conn`: the `connection` event whose remote key equals the remote key of the first `peer-add` on the measured core.
+- Stages: `boot = entry - spawn` (wall clock), `bootstrap = dht - swarm`, `discover = seen - join`, `connect = conn - seen`, `first_block = block - conn`, `sync = sync - conn`; `seen` is the first `update` with a known peer.
+- Success: connection success = trials with `conn` / trials started; sync success = `ok` trials / trials with `conn`; `conn` within 30 s of `join`, full sync of 256 blocks of 4096 bytes within 30 s of `conn`.
+- Cold trial: new process, empty storage, random key pair, `--no-updates`, one topic, one trial per process, 1 s pause; n counts every trial started; percentiles by nearest rank; p95 `n/a` below 20 values.
 
-Enable updates for local flow testing:
-
-```sh
-npm start -- --updates
-```
-
-## Architecture
-
-### Updates
-
-Updates are managed by the `App` class in `app.js`, which wraps the updater lifecycle as a ready resource and emits update events for `bin.mjs` to log.
-
-The worker uses `pear-runtime` and the configured `upgrade` link in `package.json`.
-
-Per-run disable updates:
-
-```sh
-npm start -- --no-updates
-```
-
-### Workers
-
-The main CLI starts `workers/main.js` as a Bare sidecar and communicates with it over framed IPC.
-
-Maintainers use `hello-pear-worker` and [`inline-worker`](https://github.com/holepunchto/inline-worker) as development dependencies. After updating the worker package, inline it and save its runtime dependencies in this app:
+## Reproduce
 
 ```sh
-npm run inline-worker
+git clone https://github.com/l5yth/pear-to-pear && cd pear-to-pear
+npm ci
+npm run bench:testnet
 ```
 
-Commit `workers/main.js`, `package.json`, and `package-lock.json` together. Users receive the committed worker and do not need to run this command. Remove the worker's source URL and version comment before editing it to preserve your changes on later updates.
+## Measure against the public seeder
 
-## Peer-to-Peer Deployments
-
-Use the [`pear`][pear-docs] CLI to deploy applications.
-
-The full release flow — stage, provision, and multisig — plus the Foundational Steps, release lines, and per-OS build/signing details now live in the Pear docs:
-
-- [Deploy your application](https://docs.pears.com/how-to/operate-an-app/manual-deployment/deployment) — the eight Foundational Steps, command by command
-- [Release pipeline](https://docs.pears.com/explanation/deployment-releasing-apps-p2p) — why stage, provision, and multisig exist and how they chain together
-- [Build desktop distributables](https://docs.pears.com/how-to/operate-an-app/build-and-package/build-desktop-distributables) — macOS, Windows, and Linux signing and notarization
-
-The Foundational Steps bootstrap the deployment and then feed into the repeating release cycle:
-
-```mermaid
-graph TD
-    subgraph Link Setup
-        T(0. Touch & Seed) --> U(1. Set upgrade link)
-    end
-
-    U -.-> V
-
-    V(2. Version) --> Make(3. Make Distributables)
-    Make --> Build(4. Build Deployment Directory)
-    Build --> Stage(5. Stage)
-    Stage -->|iterate| V
-    Stage -->|stable| Prov(6. Provision)
-    Prov -->|assessed| Req(7d. Prepare Request)
-    Req --> Sign(7e. Sign)
-    Sign --> Verify(7f. Verify)
-    Verify --> Commit(7g. Commit)
-    Commit --> Live[Production Live]
-    Live -->|next release| V
-
-    K(7a. Create Signing Keys) --> C(7b. Create Multisig Config)
-    Prov -->|setup| C
-    C --> L(7c. Set upgrade to Multisig Link)
-    L --> Req
-```
-
-## Installing Distributables
-
-Once the `pear://<key>` upgrade link is seeding the build deployment folder the CLI standalone binary can be installed peer-to-peer directly onto the system with Pear:
+TODO(human): target key after the VPS seeder runs
 
 ```sh
-npx pear-install pear://<key>
+npx bare bin.mjs --role probe --target <key> --storage "$(mktemp -d)" --no-updates
 ```
 
-## Scripts
+## Findings
 
-- `npm run inline-worker` - update the committed worker and its runtime dependencies (maintainers)
-- `npm start` - run the Bare CLI in dev mode (`bare bin.mjs --no-updates`)
-- `npm test` - run `brittle-bare` tests
-- `npm run lint` - run prettier check and lunte
-- `npm run format` - format repository with prettier
-- `npm run make` - build a standalone for the current host to `out/make`
-- `npm run make:darwin-arm64` - build standalone to `out/darwin-arm64`
-- `npm run make:darwin-x64` - build standalone to `out/darwin-x64`
-- `npm run make:linux-arm64` - build standalone to `out/linux-arm64`
-- `npm run make:linux-x64` - build standalone to `out/linux-x64`
-- `npm run make:win32-arm64` - build standalone to `out/win32-arm64`
-- `npm run make:win32-x64` - build standalone to `out/win32-x64`
+TODO(human)
 
-Set `HOST` to override the target used by `npm run make`, for example:
+## Proposed reliability targets
 
-```sh
-HOST=linux-arm64 npm run make
-```
+TODO(human)
 
-### Signing Standalones
+## Limits and the next experiment
 
-`npm run make` supports the signing credentials provided by the [`make-pear-app` GitHub Action][make-pear-app]:
+TODO(human)
 
-- On macOS, set `MAC_CODESIGN_IDENTITY` to sign with the hardened runtime. Set `KEYCHAIN_PROFILE` as well to submit the signed executable to Apple's notary service.
-- On Windows, set `WINDOWS_CERT_SHA1` to sign with the matching certificate from the current user's certificate store.
+## What I would change in P2P Core in 90 days
 
-The platform-specific `make:<platform>-<arch>` scripts build unsigned standalones.
+TODO(human)
 
-## Project Structure
+## Built with AI tools
 
-- `bin.mjs` - CLI entrypoint and runtime wiring
-- `app.js` - update resource used by the entrypoint
-- `workers/main.js` - Bare worker example
-- `scripts/make.js` - standalone builder with host selection, signing, and notarization support
-- `test/index.js` - brittle-bare tests
+### Ledger counts
 
-## Troubleshooting
+Counts from [MODEL-ERRORS.md](MODEL-ERRORS.md).
 
-- `INVALID_URL: Invalid URL 'pear://<YOUR_KEY_HERE>'` means the placeholder `upgrade` link in `package.json` has not been replaced. Run `pear touch`, then put the generated `pear://...` link in `package.json`.
-- If updates do not trigger, verify `package.json` contains a valid `upgrade` Pear link and that peers are seeding the target drive.
-- If `npm run make` fails on unsupported hosts, run a specific `make:<platform>-<arch>` script or build on a supported host.
-- This template does not implement app-level data persistence; it is a minimal CLI + updater example.
+<!-- prettier-ignore-start -->
+<!-- BEGIN GENERATED ledger -->
 
-<!-- Reference Links -->
+| Entries | Predicted | Unpredicted | cost_min total |
+| ------: | --------: | ----------: | -------------: |
+|      24 |         4 |          20 |            106 |
 
-[pear-docs]: https://docs.pears.com
-[from-a-template]: https://docs.pears.com/p2p/getting-started/from-a-template/
-[hello-pear-bare]: https://github.com/holepunchto/hello-pear-bare
-[hello-pear-daemon]: https://github.com/holepunchto/hello-pear-daemon
-[hello-pear-worker]: https://github.com/holepunchto/hello-pear-worker
-[pear-runtime]: https://github.com/holepunchto/pear-runtime
-[Bare]: https://github.com/holepunchto/bare
-[nodejs]: https://nodejs.org
-[bare-build]: https://github.com/holepunchto/bare-build
-[make-pear-app]: https://github.com/holepunchto/actions/tree/main/make-pear-app
+| Class   | Entries |
+| ------- | ------: |
+| E-API   |       2 |
+| E-FACT  |       5 |
+| E-SPEC  |       6 |
+| E-MEAS  |       2 |
+| E-TEST  |       7 |
+| E-SCOPE |       0 |
+| E-PROC  |       2 |
+
+| Caught by              | Entries |
+| ---------------------- | ------: |
+| source-read            |       8 |
+| reviewer               |       4 |
+| sanity                 |       4 |
+| test                   |       4 |
+| runtime                |       3 |
+| doc-check, source-read |       1 |
+
+<!-- END GENERATED ledger -->
+<!-- prettier-ignore-end -->
+
+### One error in detail
+
+TODO(human)
+
+## Time log
+
+<!-- prettier-ignore-start -->
+<!-- BEGIN GENERATED timelog -->
+
+| Gate            | Time (UTC)           |   T+ |
+| --------------- | -------------------- | ---: |
+| G0 Kickoff      | 2026-12-03T08:36:47Z | 0:18 |
+| G1 Ground truth | 2026-12-03T10:31:35Z | 2:13 |
+| G2 Floor        | 2026-12-03T11:46:23Z | 3:28 |
+
+- T0: 2026-12-03T08:17:50Z
+- Break (D21): 60 min; every gate deadline and the hard stop moved by +60 min
+- Build time: 2:28 (G2 Floor at T+3:28, minus the 60 min break)
+
+<!-- END GENERATED timelog -->
+<!-- prettier-ignore-end -->
+
+Planning before T0: TODO(human)
+
+## Licence
+
+- Copyright 2026-2027 Afri Blanck (@l5yth), Apache-2.0: [LICENSE](LICENSE).
+- Notices: [NOTICE](NOTICE).
+- Template: [hello-pear-bare](https://github.com/holepunchto/hello-pear-bare) by Holepunch Inc, commit `5f28cc1`, Apache-2.0.

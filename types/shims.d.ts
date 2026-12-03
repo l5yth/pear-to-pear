@@ -25,6 +25,7 @@ declare module 'hyperswarm'
 declare module 'hyperdht'
 declare module 'corestore'
 declare module '@hyperswarm/testnet'
+declare module 'paparam'
 
 /** The Bare runtime global, as far as this repository uses it. */
 declare const Bare: {
