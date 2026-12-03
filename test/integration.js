@@ -23,8 +23,78 @@ const Corestore = require('corestore')
 const fs = require('bare-fs')
 const os = require('bare-os')
 const path = require('bare-path')
-const { seed } = require('../lib/seed.js')
+const { seed, block } = require('../lib/seed.js')
+const { probe } = require('../lib/probe.js')
+const { Marks } = require('../lib/marks.js')
+const clock = require('../lib/clock.js')
+const record = require('../lib/record.js')
 const { BLOCKS } = require('../lib/config.js')
+
+test('AC-3 one process: testnet, seeder and probe over loopback reach ok', async (t) => {
+  const testnet = await createTestnet(10)
+  const seedDir = fs.mkdtempSync(path.join(os.tmpdir(), 'p2p-seed-'))
+  const probeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'p2p-probe-'))
+  const seedStore = new Corestore(seedDir)
+  const probeStore = new Corestore(probeDir)
+  const seedSwarm = new Hyperswarm({ bootstrap: testnet.bootstrap })
+  seedSwarm.on('connection', (conn) => seedStore.replicate(conn))
+  /** @type {any} */
+  let probeSwarm = null
+  t.teardown(async () => {
+    if (probeSwarm !== null) await probeSwarm.destroy()
+    await seedSwarm.destroy()
+    await probeStore.close()
+    await seedStore.close()
+    await testnet.destroy()
+    fs.rmSync(seedDir, { recursive: true, force: true })
+    fs.rmSync(probeDir, { recursive: true, force: true })
+  })
+
+  const ready = []
+  const payload = await seed({ swarm: seedSwarm, store: seedStore, send: (m) => ready.push(m) })
+  t.is(ready.length, 1, 'the seeder is ready')
+
+  // The probe side as the worker builds it: entry, worker, swarm, then the
+  // role in the same tick (SPEC S4, S5).
+  const entry = clock.mono()
+  const marks = new Marks(entry)
+  marks.set('worker', Number(clock.mono() - entry))
+  probeSwarm = new Hyperswarm({ bootstrap: testnet.bootstrap })
+  marks.take('swarm')
+  probeSwarm.on('connection', (conn) => probeStore.replicate(conn))
+  const messages = []
+  const trial = probe({
+    swarm: probeSwarm,
+    store: probeStore,
+    config: {
+      target: payload.key.toString('hex'),
+      entry: entry.toString(),
+      bootstrap: testnet.bootstrap.map((node) => `${node.host}:${node.port}`),
+      updates: false,
+      version: '0.0.0-test'
+    },
+    marks,
+    send: (m) => messages.push(m)
+  })
+  await trial.finished
+
+  t.is(messages.length, 1, 'exactly one record message')
+  t.ok(messages[0].startsWith('ttfp:record '), 'a ttfp:record message')
+  const facts = JSON.parse(messages[0].slice('ttfp:record '.length))
+  const rec = record.build({ ...facts, scenario: 'test-inproc', trial: 1, commit: '0000000' })
+  t.alike(record.validate(rec), [], 'the record passes the schema')
+  t.is(rec.outcome, 'ok', 'the trial is ok')
+  t.ok(rec.marks_ns.join - rec.marks_ns.swarm <= 5e6, 'AC-5 join within 5 ms of swarm')
+  t.is(rec.conn_index, 0, 'AC-7 the first connection is the topic peer')
+  t.is(rec.path, 'local', 'a testnet path is local')
+  t.is(rec.rtt_ms, null, 'rtt_ms is null (D20)')
+  t.is(rec.payload.bytes, BLOCKS * block(0).length, 'the full payload')
+
+  // The probe replicated the seeder's deterministic bytes.
+  const core = probeStore.get({ key: payload.key })
+  await core.ready()
+  t.alike(await core.get(BLOCKS - 1), block(BLOCKS - 1), 'the last block matches the seeder')
+})
 
 test('AC-2 ttfp:ready is sent only after the announce flushed', async (t) => {
   const testnet = await createTestnet(10)

@@ -12,6 +12,7 @@
     "coverage": "rm -f coverage/coverage-final.json && brittle-bare --coverage test/index.js && sh scripts/coverage-check.sh",
     "docs:check": "sh scripts/docs-check.sh",
     "report": "bare scripts/report.mjs",
+    "bench:testnet": "sh scripts/bench-testnet.sh",
     "start": "bare bin.mjs --no-updates",
     "make": "node scripts/make.js",
     "make:darwin-arm64": "bare-build --standalone --host darwin-arm64 --out ./out/darwin-arm64 bin.mjs",
