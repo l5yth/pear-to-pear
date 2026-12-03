@@ -415,6 +415,7 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 5
 - fix: pending
 - prevention: none
+- amend: 2026-12-03T12:40:57Z decided as D24 at the bucket-3 checkpoint; lib/report.js stacks only discover, connect, first_block and block to sync (sync minus first_block per trial); SPEC S5 "Report" amended.
 
 ## Entry template
 

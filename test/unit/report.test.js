@@ -170,25 +170,16 @@ test('AC-11 p50 of every stage, path counts with unknown, probe NAT counts, cond
   ])
 })
 
-test('AC-11 the chart has one stacked bar per scenario from the stage p50s', (t) => {
-  const out = render(sources())
-  t.is(block(out[README], 'chart'), '![Stage p50 per scenario in ms](docs/stages.svg)')
-  const svg = out[CHART]
-  const lines = svg.split('\n')
-  t.is(lines[0], '<!-- SPDX-FileCopyrightText: 2026-2027 Afri Blanck (@l5yth) -->')
-  t.is(lines[1], '<!-- SPDX-License-Identifier: Apache-2.0 -->')
-  t.ok(lines[2].startsWith('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="336"'))
-  t.ok(svg.endsWith('</svg>\n'))
-  t.absent(/NaN|undefined|Infinity/.test(svg))
-  t.ok(svg.includes('@media (prefers-color-scheme:dark)'), 'dark scheme')
-  const legend = [...svg.matchAll(/<text class="sub" x="\d+" y="45">([a-z_]+)<\/text>/g)]
-  t.alike(
-    legend.map((m) => m[1]),
-    ['boot', 'bootstrap', 'discover', 'connect', 'first_block', 'sync']
-  )
+/**
+ * Segments of the stage chart.
+ *
+ * @param {string} svg - The chart.
+ * @returns {Array<{ slot: number, x: number, y: number, w: number, id: string, stage: string, p50: number }>} Segments in document order.
+ */
+function segments(svg) {
   const re =
-    /<rect class="seg s(\d)" x="([\d.]+)" y="(\d+)" width="([\d.]+)" height="18"><title>(\S+) (\S+) p50 ([\d.]+) ms<\/title><\/rect>/g
-  const segs = [...svg.matchAll(re)].map((m) => ({
+    /<rect class="seg s(\d)" x="([\d.]+)" y="(\d+)" width="([\d.]+)" height="18"><title>(\S+) ([a-z_ ]+) p50 ([\d.]+) ms<\/title><\/rect>/g
+  return [...svg.matchAll(re)].map((m) => ({
     slot: Number(m[1]),
     x: Number(m[2]),
     y: Number(m[3]),
@@ -197,31 +188,57 @@ test('AC-11 the chart has one stacked bar per scenario from the stage p50s', (t)
     stage: m[6],
     p50: Number(m[7])
   }))
-  t.is(segs.length, 12, 'six segments for each of the two scenarios with data')
+}
+
+test('AC-11 the chart stacks the pipeline from join per scenario (D24)', (t) => {
+  const out = render(sources())
+  t.is(
+    block(out[README], 'chart'),
+    '![Pipeline p50 from join per scenario in ms](docs/stages.svg)\n\n' +
+      'Stacked from join: p50 of discover, connect and first_block, then p50 of sync minus first_block per trial (block to sync). boot and bootstrap are in the stage table.'
+  )
+  const svg = out[CHART]
+  const lines = svg.split('\n')
+  t.is(lines[0], '<!-- SPDX-FileCopyrightText: 2026-2027 Afri Blanck (@l5yth) -->')
+  t.is(lines[1], '<!-- SPDX-License-Identifier: Apache-2.0 -->')
+  t.ok(lines[2].startsWith('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="336"'))
+  t.ok(svg.endsWith('</svg>\n'))
+  t.absent(/NaN|undefined|Infinity|—/.test(svg), 'no broken number and no em-dash')
+  t.ok(svg.includes('@media (prefers-color-scheme:dark)'), 'dark scheme')
+  t.ok(svg.includes('>Segments in order from join; block to sync is sync minus first_block'))
+  const legend = [...svg.matchAll(/<text class="sub" x="\d+" y="45">([a-z_ ]+)<\/text>/g)]
+  t.alike(
+    legend.map((m) => m[1]),
+    ['discover', 'connect', 'first_block', 'block to sync']
+  )
+  const segs = segments(svg)
+  t.is(segs.length, 8, 'four segments for each of the two scenarios with data')
+  t.absent(
+    segs.some((s) => s.stage === 'boot' || s.stage === 'bootstrap'),
+    'boot and bootstrap stay in the stage table'
+  )
+  // A: block to sync is 170 + i for the 20 ok trials, rank 10 is 180.
   t.alike(
     segs.filter((s) => s.id === 'A-testnet').map((s) => [s.stage, s.p50, s.y]),
     [
-      ['boot', 101, 64],
-      ['bootstrap', 411, 64],
       ['discover', 800, 64],
       ['connect', 100, 64],
       ['first_block', 40, 64],
-      ['sync', 220, 64]
+      ['block to sync', 180, 64]
     ]
   )
+  // C: only the ok trial has a sync, 300 - 60.
   t.alike(
     segs.filter((s) => s.id === 'C-wan-open').map((s) => [s.stage, s.p50, s.y]),
     [
-      ['boot', 130, 160],
-      ['bootstrap', 1200, 160],
       ['discover', 1000, 160],
       ['connect', 500, 160],
       ['first_block', 60, 160],
-      ['sync', 300, 160]
+      ['block to sync', 240, 160]
     ]
   )
-  // The longest stack, C (3190 ms), fills the 656 px between x 128 and x 784.
-  const scale = 656 / 3190
+  // The longest stack, C (1800 ms), fills the 656 px between x 128 and x 784.
+  const scale = 656 / 1800
   for (const id of ['A-testnet', 'C-wan-open']) {
     const bar = segs.filter((s) => s.id === id)
     t.is(bar[0].x, 128, id + ' starts at the bar origin')
@@ -234,12 +251,44 @@ test('AC-11 the chart has one stacked bar per scenario from the stage p50s', (t)
   const c = segs.filter((s) => s.id === 'C-wan-open').pop()
   t.ok(Math.abs(c.x + c.w - 784) <= 0.2, 'the longest bar ends at the right margin')
   t.ok(
-    svg.includes(
-      '>boot 101.0, bootstrap 411.0, discover 800.0, connect 100.0, first_block 40.0, sync 220.0 ms</text>'
-    ),
+    svg.includes('>discover 800.0, connect 100.0, first_block 40.0, block to sync 180.0 ms</text>'),
     'labels in ms'
   )
   t.is(svg.split('>No data yet.</text>').length - 1, 3, 'B, D and E have no bar')
+})
+
+test('AC-11 block to sync is the p50 of sync minus first_block per trial (D24)', (t) => {
+  const lines = FILES['A-testnet.jsonl'].trim().split('\n')
+  // Three ok trials and the timeout trial, with first_block and sync set per trial.
+  const picked = [lines[0], lines[1], lines[2], lines[20]].map((l) => JSON.parse(l))
+  const values = [
+    [10, 100],
+    [20, 60],
+    [30, 200],
+    [40, null]
+  ]
+  picked.forEach((r, i) => {
+    r.ms.first_block = values[i][0]
+    r.ms.sync = values[i][1]
+  })
+  const data = { 'A-testnet.jsonl': picked.map((r) => JSON.stringify(r) + '\n').join('') }
+  const svg = render(sources({ data }))[CHART]
+  // Per trial 90, 40 and 170: rank 2 is 90. The trial without sync is left out
+  // (as 0 - 40 it would make rank 2 40), and p50 sync minus p50 first_block
+  // would be 100 - 20 = 80.
+  t.ok(
+    svg.includes('>discover 720.0, connect 100.0, first_block 20.0, block to sync 90.0 ms</text>'),
+    'labels'
+  )
+  t.alike(
+    segments(svg).map((s) => [s.stage, s.p50]),
+    [
+      ['discover', 720],
+      ['connect', 100],
+      ['first_block', 20],
+      ['block to sync', 90]
+    ]
+  )
 })
 
 test('AC-11 the chart without data, and other scenarios by name, escaped for SVG', (t) => {
@@ -284,7 +333,7 @@ test('AC-10 the check names each file that a hand edit or new data made stale', 
   t.alike(stale({ ...committed, [README]: edited }, next), [README])
   t.is(next[README], fresh[README], 'regeneration restores the number')
   // A hand-edited chart, and a missing one.
-  const chart = fresh[CHART].replace('>boot 101.0,', '>boot 102.0,')
+  const chart = fresh[CHART].replace('>discover 800.0,', '>discover 801.0,')
   t.not(chart, fresh[CHART], 'the chart edit took place')
   t.alike(stale({ ...committed, [CHART]: chart }, fresh), [CHART])
   t.alike(stale({ [README]: edited, [CHART]: null }, fresh), [README, CHART])

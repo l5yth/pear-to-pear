@@ -74,7 +74,9 @@ Conditions from `data/<scenario>.meta.json`.
 <!-- prettier-ignore-start -->
 <!-- BEGIN GENERATED chart -->
 
-![Stage p50 per scenario in ms](docs/stages.svg)
+![Pipeline p50 from join per scenario in ms](docs/stages.svg)
+
+Stacked from join: p50 of discover, connect and first_block, then p50 of sync minus first_block per trial (block to sync). boot and bootstrap are in the stage table.
 
 <!-- END GENERATED chart -->
 <!-- prettier-ignore-end -->

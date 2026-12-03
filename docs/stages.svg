@@ -1,22 +1,18 @@
 <!-- SPDX-FileCopyrightText: 2026-2027 Afri Blanck (@l5yth) -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="288" viewBox="0 0 800 288" role="img" aria-labelledby="title" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12">
-<title id="title">Stage p50 per scenario in ms</title>
-<style>.surface{fill:#ffffff}.ink{fill:#191919}.sub{fill:#666666}.seg{stroke:#ffffff;stroke-width:2}.s0{fill:#257de0}.s1{fill:#f47230}.s2{fill:#00b894}.s3{fill:#f2a600}.s4{fill:#ee7fac}.s5{fill:#008a17}@media (prefers-color-scheme:dark){.surface{fill:#191919}.ink{fill:#efefef}.sub{fill:#9c9c9c}.seg{stroke:#191919;stroke-width:2}.s0{fill:#338ced}.s1{fill:#e76624}.s2{fill:#00a888}.s3{fill:#d28e05}.s4{fill:#e24d8b}.s5{fill:#0aac23}}</style>
+<title id="title">Pipeline p50 from join per scenario in ms</title>
+<style>.surface{fill:#ffffff}.ink{fill:#191919}.sub{fill:#666666}.seg{stroke:#ffffff;stroke-width:2}.s0{fill:#257de0}.s1{fill:#f47230}.s2{fill:#00b894}.s3{fill:#f2a600}@media (prefers-color-scheme:dark){.surface{fill:#191919}.ink{fill:#efefef}.sub{fill:#9c9c9c}.seg{stroke:#191919;stroke-width:2}.s0{fill:#338ced}.s1{fill:#e76624}.s2{fill:#00a888}.s3{fill:#d28e05}}</style>
 <rect class="surface" width="800" height="288"/>
-<text class="ink" x="16" y="24" font-size="14" font-weight="600">Stage p50 per scenario, ms</text>
+<text class="ink" x="16" y="24" font-size="14" font-weight="600">Pipeline p50 from join per scenario, ms</text>
 <rect class="s0" x="16" y="36" width="10" height="10" rx="2"/>
-<text class="sub" x="30" y="45">boot</text>
+<text class="sub" x="30" y="45">discover</text>
 <rect class="s1" x="128" y="36" width="10" height="10" rx="2"/>
-<text class="sub" x="142" y="45">bootstrap</text>
+<text class="sub" x="142" y="45">connect</text>
 <rect class="s2" x="240" y="36" width="10" height="10" rx="2"/>
-<text class="sub" x="254" y="45">discover</text>
+<text class="sub" x="254" y="45">first_block</text>
 <rect class="s3" x="352" y="36" width="10" height="10" rx="2"/>
-<text class="sub" x="366" y="45">connect</text>
-<rect class="s4" x="464" y="36" width="10" height="10" rx="2"/>
-<text class="sub" x="478" y="45">first_block</text>
-<rect class="s5" x="576" y="36" width="10" height="10" rx="2"/>
-<text class="sub" x="590" y="45">sync</text>
+<text class="sub" x="366" y="45">block to sync</text>
 <text class="ink" x="16" y="77">A-testnet</text>
 <text class="sub" x="128" y="77">No data yet.</text>
 <text class="ink" x="16" y="125">B-lan</text>
@@ -25,5 +21,5 @@
 <text class="sub" x="128" y="173">No data yet.</text>
 <text class="ink" x="16" y="221">D-nat-nat</text>
 <text class="sub" x="128" y="221">No data yet.</text>
-<text class="sub" x="16" y="276">Each segment is the p50 of one stage. bootstrap runs during discover; sync includes first_block.</text>
+<text class="sub" x="16" y="276">Segments in order from join; block to sync is sync minus first_block per trial.</text>
 </svg>
