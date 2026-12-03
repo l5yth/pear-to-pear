@@ -1,0 +1,11 @@
+{
+  "scenario": "C-wan-open",
+  "date": "2026-12-03",
+  "commit": "c004718",
+  "n_planned": 100,
+  "probe_uplink": "residential fibre, DE",
+  "seeder_site": "datacenter, DE",
+  "seeder_nat": "open",
+  "notes": "",
+  "rerun_reason": "first run started under 2 min after the seeder restart (SPEC S6); E-030 stamp order fixed"
+}

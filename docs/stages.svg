@@ -14,11 +14,19 @@
 <rect class="s3" x="352" y="36" width="10" height="10" rx="2"/>
 <text class="sub" x="366" y="45">block to sync</text>
 <text class="ink" x="16" y="77">A-testnet</text>
-<text class="sub" x="128" y="77">No data yet.</text>
+<rect class="seg s0" x="128" y="64" width="5.6" height="18"><title>A-testnet discover p50 7.2 ms</title></rect>
+<rect class="seg s1" x="133.6" y="64" width="4.2" height="18"><title>A-testnet connect p50 5.4 ms</title></rect>
+<rect class="seg s2" x="137.8" y="64" width="24.4" height="18"><title>A-testnet first_block p50 31.5 ms</title></rect>
+<rect class="seg s3" x="162.1" y="64" width="24.5" height="18"><title>A-testnet block to sync p50 31.6 ms</title></rect>
+<text class="sub" x="128" y="97">discover 7.2, connect 5.4, first_block 31.5, block to sync 31.6 ms</text>
 <text class="ink" x="16" y="125">B-lan</text>
 <text class="sub" x="128" y="125">No data yet.</text>
 <text class="ink" x="16" y="173">C-wan-open</text>
-<text class="sub" x="128" y="173">No data yet.</text>
+<rect class="seg s0" x="128" y="160" width="276.8" height="18"><title>C-wan-open discover p50 357.6 ms</title></rect>
+<rect class="seg s1" x="404.8" y="160" width="23.4" height="18"><title>C-wan-open connect p50 30.2 ms</title></rect>
+<rect class="seg s2" x="428.1" y="160" width="65.7" height="18"><title>C-wan-open first_block p50 84.9 ms</title></rect>
+<rect class="seg s3" x="493.8" y="160" width="290.2" height="18"><title>C-wan-open block to sync p50 374.9 ms</title></rect>
+<text class="sub" x="128" y="193">discover 357.6, connect 30.2, first_block 84.9, block to sync 374.9 ms</text>
 <text class="ink" x="16" y="221">D-nat-nat</text>
 <text class="sub" x="128" y="221">No data yet.</text>
 <text class="sub" x="16" y="276">Segments in order from join; block to sync is sync minus first_block per trial.</text>

@@ -1,0 +1,11 @@
+{
+  "scenario": "A-testnet",
+  "date": "2026-12-03",
+  "commit": "c004718",
+  "n_planned": 100,
+  "probe_uplink": "loopback",
+  "seeder_site": "same host",
+  "seeder_nat": "testnet",
+  "notes": "",
+  "rerun_reason": "E-030 stamp order fixed after the first run"
+}

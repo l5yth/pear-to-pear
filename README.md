@@ -14,57 +14,61 @@ TODO(human)
 
 Outcomes; n counts every trial started.
 
-| Scenario   |            n | Connection success | Sync success |
-| ---------- | -----------: | -----------------: | -----------: |
-| A-testnet  | No data yet. |                    |              |
-| B-lan      | No data yet. |                    |              |
-| C-wan-open | No data yet. |                    |              |
-| D-nat-nat  | No data yet. |                    |              |
+| Scenario   |            n | Connection success |      Sync success |
+| ---------- | -----------: | -----------------: | ----------------: |
+| A-testnet  |          100 |  100.0 % (100/100) | 100.0 % (100/100) |
+| B-lan      | No data yet. |                    |                   |
+| C-wan-open |          100 |  100.0 % (100/100) | 100.0 % (100/100) |
+| D-nat-nat  | No data yet. |                    |                   |
 
 Latency in ms; m counts the trials in which the metric exists; p95 is n/a for m < 20.
 
-| Scenario   | Metric       |   m | p50 | p95 | max |
-| ---------- | ------------ | --: | --: | --: | --: |
-| A-testnet  | No data yet. |     |     |     |     |
-| B-lan      | No data yet. |     |     |     |     |
-| C-wan-open | No data yet. |     |     |     |     |
-| D-nat-nat  | No data yet. |     |     |     |     |
+| Scenario   | Metric           |   m |   p50 |   p95 |   max |
+| ---------- | ---------------- | --: | ----: | ----: | ----: |
+| A-testnet  | `ttfp_ms`        | 100 |  12.6 |  13.9 |  14.6 |
+| A-testnet  | `first_block_ms` | 100 |  31.5 |  40.2 |  50.2 |
+| A-testnet  | `sync_ms`        | 100 |  63.5 |  79.2 | 148.7 |
+| B-lan      | No data yet.     |     |       |       |       |
+| C-wan-open | `ttfp_ms`        | 100 | 389.1 | 453.8 | 468.0 |
+| C-wan-open | `first_block_ms` | 100 |  84.9 | 102.4 | 110.7 |
+| C-wan-open | `sync_ms`        | 100 | 461.3 | 529.9 | 664.8 |
+| D-nat-nat  | No data yet.     |     |       |       |       |
 
 Stage p50 in ms.
 
-| Scenario   |         boot | bootstrap | discover | connect | first_block | sync |
-| ---------- | -----------: | --------: | -------: | ------: | ----------: | ---: |
-| A-testnet  | No data yet. |           |          |         |             |      |
-| B-lan      | No data yet. |           |          |         |             |      |
-| C-wan-open | No data yet. |           |          |         |             |      |
-| D-nat-nat  | No data yet. |           |          |         |             |      |
+| Scenario   |         boot | bootstrap | discover | connect | first_block |  sync |
+| ---------- | -----------: | --------: | -------: | ------: | ----------: | ----: |
+| A-testnet  |        249.0 |      14.0 |      7.2 |     5.4 |        31.5 |  63.5 |
+| B-lan      | No data yet. |           |          |         |             |       |
+| C-wan-open |        248.0 |    2647.9 |    357.6 |    30.2 |        84.9 | 461.3 |
+| D-nat-nat  | No data yet. |           |          |         |             |       |
 
 Path class of the first topic connection; trials with a connection.
 
 | Scenario   |        local | lan | open | punched | unknown |
 | ---------- | -----------: | --: | ---: | ------: | ------: |
-| A-testnet  | No data yet. |     |      |         |         |
+| A-testnet  |          100 |   0 |    0 |       0 |       0 |
 | B-lan      | No data yet. |     |      |         |         |
-| C-wan-open | No data yet. |     |      |         |         |
+| C-wan-open |            0 |   0 |    0 |       0 |     100 |
 | D-nat-nat  | No data yet. |     |      |         |         |
 
 NAT class of the probe; every trial.
 
 | Scenario   |         open | consistent | random | unknown |
 | ---------- | -----------: | ---------: | -----: | ------: |
-| A-testnet  | No data yet. |            |        |         |
+| A-testnet  |            8 |         92 |      0 |       0 |
 | B-lan      | No data yet. |            |        |         |
-| C-wan-open | No data yet. |            |        |         |
+| C-wan-open |            0 |        100 |      0 |       0 |
 | D-nat-nat  | No data yet. |            |        |         |
 
 Conditions from `data/<scenario>.meta.json`.
 
-| Scenario   | Date          | Commit | Planned n | Probe uplink | Seeder site | Seeder NAT |
-| ---------- | ------------- | ------ | --------: | ------------ | ----------- | ---------- |
-| A-testnet  | No meta file. |        |           |              |             |            |
-| B-lan      | No meta file. |        |           |              |             |            |
-| C-wan-open | No meta file. |        |           |              |             |            |
-| D-nat-nat  | No meta file. |        |           |              |             |            |
+| Scenario   | Date          | Commit  | Planned n | Probe uplink          | Seeder site    | Seeder NAT |
+| ---------- | ------------- | ------- | --------: | --------------------- | -------------- | ---------- |
+| A-testnet  | 2026-12-03    | c004718 |       100 | loopback              | same host      | testnet    |
+| B-lan      | No meta file. |         |           |                       |                |            |
+| C-wan-open | 2026-12-03    | c004718 |       100 | residential fibre, DE | datacenter, DE | open       |
+| D-nat-nat  | No meta file. |         |           |                       |                |            |
 
 <!-- END GENERATED results -->
 <!-- prettier-ignore-end -->

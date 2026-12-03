@@ -463,6 +463,7 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - cost_min: 15
 - fix: n/a
 - prevention: none (proposed: for a scenario without a bootstrap list, bench.sh takes the seeder's READY time, refuses to start before two minutes have passed, and writes the time into the meta notes)
+- amend: 2026-12-03T15:22:00Z fixed in 989ac8b: bench.sh waits out the S6 settle of a public seeder (TTFP_READY_AT); C was run again in full at c004718 with rerun_reason set.
 
 ### E-028 AC-8 command lists every data file on a host without hostname(1)
 - when: 2026-12-03T13:07:57Z (T+290)
