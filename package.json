@@ -1,14 +1,13 @@
 {
-  "name": "hello-pear-bare",
+  "name": "pear-to-pear",
   "version": "0.0.0-rc.0",
-  "description": "Pear Runtime CLI boilerplate using Bare with OTA updater support.",
+  "description": "Time to first peer on Pear: a Hyperswarm and Hypercore probe for connection success, time to first peer and sync latency.",
   "private": true,
   "bin": "bin.mjs",
-  "upgrade": "pear://<YOUR_KEY_HERE>",
+  "upgrade": "pear://brc71wpo4qc3k8baoxxqyzxpu5jjgyey5xukfpfyjgnr8azfe8sy",
   "scripts": {
-    "inline-worker": "npx inline-worker-module hello-pear-worker",
     "format": "prettier . --write",
-    "test": "brittle-bare test/index.js",
+    "test": "sh scripts/tripwire.sh && sh scripts/ledger-check.sh && sh test/ledger.test.sh && brittle-bare test/index.js",
     "lint": "prettier . --check && lunte",
     "start": "bare bin.mjs --no-updates",
     "make": "node scripts/make.js",
@@ -20,6 +19,8 @@
     "make:win32-x64": "bare-build --standalone --host win32-x64 --out ./out/win32-x64 bin.mjs"
   },
   "dependencies": {
+    "bare-fs": "^4.8.8",
+    "bare-hrtime": "^2.1.2",
     "bare-os": "^3.9.4",
     "bare-path": "^3.1.3",
     "bare-process": "^4.5.1",
@@ -27,6 +28,7 @@
     "corestore": "^7.16.1",
     "framed-stream": "^1.0.1",
     "graceful-goodbye": "^1.3.3",
+    "hypercore": "^11.40.5",
     "hyperswarm": "^4.17.2",
     "paparam": "^1.15.0",
     "pear-mobile": "^4.3.0",
@@ -35,23 +37,29 @@
     "which-runtime": "^1.4.0"
   },
   "devDependencies": {
+    "@hyperswarm/testnet": "^3.1.4",
     "bare-build": "^1.7.0",
     "bare-runtime": "^1.38.0",
     "brittle": "^4.6.0",
     "hello-pear-worker": "^1.2.0",
     "inline-worker-module": "^1.0.0",
+    "jsdoc": "^4.0.5",
     "lunte": "^1.8.6",
     "prettier": "^3.10.1",
-    "prettier-config-holepunch": "^2.0.0"
+    "prettier-config-holepunch": "^2.0.0",
+    "typescript": "^7.0.2"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/holepunchto/hello-pear-bare.git"
+    "url": "https://github.com/l5yth/pear-to-pear.git"
   },
-  "author": "Holepunch Inc",
+  "author": "Afri Blanck (@l5yth)",
+  "contributors": [
+    "Holepunch Inc (hello-pear-bare template)"
+  ],
   "license": "Apache-2.0",
   "bugs": {
-    "url": "https://github.com/holepunchto/hello-pear-bare/issues"
+    "url": "https://github.com/l5yth/pear-to-pear/issues"
   },
   "imports": {
     "pear-runtime": {

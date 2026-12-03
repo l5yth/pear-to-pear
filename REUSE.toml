@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: 2026-2027 Afri Blanck (@l5yth)
+# SPDX-License-Identifier: Apache-2.0
+
+version = 1
+
+# Files changed here that cannot carry a comment header.
+[[annotations]]
+path = ["package.json", "package-lock.json", "pear.json", "NOTICE"]
+SPDX-FileCopyrightText = ["2026-2027 Afri Blanck (@l5yth)", "Holepunch Inc"]
+SPDX-License-Identifier = "Apache-2.0"
+
+# Evidence written by the scripts: no comment syntax, bytes pinned.
+[[annotations]]
+path = ["tripwire.log", "data/**"]
+SPDX-FileCopyrightText = "2026-2027 Afri Blanck (@l5yth)"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Template files from hello-pear-bare at 5f28cc1. A file that gains its own
+# header when it is changed keeps that header (precedence "closest").
+[[annotations]]
+path = [
+  ".gitattributes",
+  ".github/**",
+  ".prettierrc",
+  "LICENSE",
+  "README.md",
+  "app.js",
+  "bin.mjs",
+  "scripts/make.js",
+  "test/index.js",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "Holepunch Inc"
+SPDX-License-Identifier = "Apache-2.0"

@@ -1,4 +1,9 @@
+# SPDX-FileCopyrightText: 2026-2027 Afri Blanck (@l5yth)
+# SPDX-FileCopyrightText: Holepunch Inc
+# SPDX-License-Identifier: Apache-2.0
 node_modules/
 dist/
 out/
 .DS_Store
+coverage/
+seed-data/

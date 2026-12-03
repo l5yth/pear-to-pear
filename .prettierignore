@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026-2027 Afri Blanck (@l5yth)
+# SPDX-License-Identifier: Apache-2.0
+# Pinned bytes: the ledger and the evidence are append-only (SPEC S10, S13).
+MODEL-ERRORS.md
+tripwire.log
+data/
