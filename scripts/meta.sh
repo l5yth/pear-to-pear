@@ -34,6 +34,23 @@ if [ -e "$meta" ]; then
   echo "meta: $meta exists" >&2
   exit 2
 fi
+# AC-8: no address or home path in data/. The same pattern as tripwire T8,
+# checked before anything is written; host names are on the human.
+for value in "$3" "$4" "$5" "${6:-}" "${7:-}"; do
+  if printf '%s\n' "$value" | grep -qE '([0-9]{1,3}\.){3}[0-9]{1,3}|([0-9a-fA-F]{1,4}:){3,}[0-9a-fA-F]{1,4}|/home/|/Users/|/root/'; then
+    echo 'meta: free text holds an address or a home path; describe instead, e.g. "residential fibre, DE" (AC-8)' >&2
+    exit 2
+  fi
+done
+# The measured commit: HEAD, or TTFP_COMMIT when the records of a running or
+# finished bench carry an earlier one (bench.sh compares it with HEAD at start).
+commit=${TTFP_COMMIT:-$(git -C "$root" rev-parse --short HEAD)}
+case $commit in
+'' | *[!0-9a-f]*)
+  echo "meta: commit '$commit' is not a hex hash" >&2
+  exit 2
+  ;;
+esac
 mkdir -p "$data" || exit 2
 # JSON is built by Node from the arguments, so quotes and backslashes in the
 # free text are escaped correctly.
@@ -51,5 +68,5 @@ node -e '
     rerun_reason: rerun || null
   }
   process.stdout.write(JSON.stringify(meta, null, 2) + "\n")
-' "$1" "$2" "$3" "$4" "$5" "${6:-}" "${7:-}" "$(git -C "$root" rev-parse --short HEAD)" >"$meta" || exit 1
+' "$1" "$2" "$3" "$4" "$5" "${6:-}" "${7:-}" "$commit" >"$meta" || exit 1
 echo "meta: wrote $meta"

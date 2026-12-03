@@ -417,6 +417,21 @@ E-001 to E-003 come from the planning session that produced `SPEC.md`. The plann
 - prevention: none
 - amend: 2026-12-03T12:40:57Z decided as D24 at the bucket-3 checkpoint; lib/report.js stacks only discover, connect, first_block and block to sync (sync minus first_block per trial); SPEC S5 "Report" amended.
 
+### E-025 Meta-file instructions invited addresses and split their order
+- when: 2026-12-03T12:46:20Z (T+268)
+- phase: WP5
+- agent: builder, claude-opus-5-5
+- class: E-PROC
+- predicted: no
+- claim: "sh scripts/meta.sh C-wan-open 100 '<your uplink, e.g. residential fibre, DE>' '<VPS site, e.g. datacenter, DE>' open", later "'residential <access type>, <country>' 'datacenter, <country>'", and in a separate message "Do this before committing the staged chart fix, so the new meta file still names 116db06".
+- truth: The prompts never said what the fields mean, so the human entered the two IP addresses (AC-8 breach in data/, a public home address had it been committed); the order rule sat in a different message than the commit command, so the chart fix was committed first and meta.sh would name eb4ee59 instead of the measured 116db06. The instruction needs literal example values, the meaning of each field, and every order constraint in the same block.
+- evidence: human terminal paste 12:44Z; human message 12:46Z "Instructions were unclear"
+- caught_by: human-read
+- landed: no
+- cost_min: 10
+- fix: meta.sh refuses addresses (AC-8 guard) and takes TTFP_COMMIT for the measured commit; data/C-wan-open.meta.json re-created by the human
+- prevention: meta.sh address guard; instructions give literal values and keep order constraints in one block
+
 ## Entry template
 
 ```

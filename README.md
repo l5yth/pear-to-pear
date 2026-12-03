@@ -133,7 +133,7 @@ Counts from [MODEL-ERRORS.md](MODEL-ERRORS.md).
 
 | Entries | Predicted | Unpredicted | cost_min total |
 | ------: | --------: | ----------: | -------------: |
-|      24 |         4 |          20 |            106 |
+|      25 |         4 |          21 |            116 |
 
 | Class   | Entries |
 | ------- | ------: |
@@ -143,7 +143,7 @@ Counts from [MODEL-ERRORS.md](MODEL-ERRORS.md).
 | E-MEAS  |       2 |
 | E-TEST  |       7 |
 | E-SCOPE |       0 |
-| E-PROC  |       2 |
+| E-PROC  |       3 |
 
 | Caught by              | Entries |
 | ---------------------- | ------: |
@@ -153,6 +153,7 @@ Counts from [MODEL-ERRORS.md](MODEL-ERRORS.md).
 | test                   |       4 |
 | runtime                |       3 |
 | doc-check, source-read |       1 |
+| human-read             |       1 |
 
 <!-- END GENERATED ledger -->
 <!-- prettier-ignore-end -->
