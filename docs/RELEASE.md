@@ -70,6 +70,8 @@ git tag -a v0.1.0 -m 'pear-to-pear 0.1.0'
 
 ## Result
 
-| Date        | Second machine OS | Install | Probe outcome |
-| ----------- | ----------------- | ------- | ------------- |
-| TODO(human) |                   |         |               |
+| Date       | Second machine OS | Install                                                                          | Probe outcome                               |
+| ---------- | ----------------- | -------------------------------------------------------------------------------- | ------------------------------------------- |
+| 2026-12-03 | Linux x86_64      | ok, 0.1.0 from `pear://0.3.brc71wpo4qc3k8baoxxqyzxpu5jjgyey5xukfpfyjgnr8azfe8sy` | ok against the public seeder, ttfp 392.1 ms |
+
+Staging machine, same verlink: install ok, probe ok, ttfp 500.7 ms.

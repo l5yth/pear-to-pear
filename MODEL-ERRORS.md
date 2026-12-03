@@ -17,8 +17,8 @@ How to add an entry: `scripts/err.sh "<claim>" "<truth>"`, or copy the template 
 | G1 Ground truth | 2026-12-03T10:31:35Z | 2:13 | pass; boots with the real upgrade link; GROUND-TRUTH 26 confirmed, F23 and F26 amended in S3 (Cause: spec) | ok |
 | G2 Floor | 2026-12-03T11:46:23Z | 3:28 | pass; AC-1 to AC-7; reviewer pass 1 filed (E-015 to E-018) and fixed; no S9 cuts, `sync` stays (D22) | ok |
 | G3 Data | 2026-12-03T16:27:00Z | 8:09 | pass (answered 15:23Z, logged when the data commit e79927c landed); A-testnet and C-wan-open 100/100 ok at c004718, both first runs replaced whole (AC-23); E-027 fixed in 989ac8b; hard stop extended (D28), third break (D29); B, D and WP6 stay planned | ok |
-| G4 Ship | | | | |
-| G5 Publish | | | | |
+| G4 Ship | 2026-12-03T18:21:57Z | 10:04 | pass; B-lan 100/100 and D-nat-nat 25/50 recorded (D30, D34); AC-13 (0.1.0 standalone, one ok trial on the testnet); AC-34 (second machine, Linux x86_64: npx pear-install of pear://0.3.brc71wpo4qc3k8baoxxqyzxpu5jjgyey5xukfpfyjgnr8azfe8sy installed 0.1.0, probe against the public seeder ok, ttfp 392.1 ms); WP6 past the hard stop (D35) | ok |
+| G5 Publish | 2026-12-03T19:18:00Z | 11:00 | pass; AC-19 attested by the human (README sections 1, 7 to 10 and the error detail of 11); every gate green; the Findings phrase on D's NAT pair changed by the agent at the human's request; v0.1.0 tag by the human on the G5 commit (AC-37) | ok |
 
 ## Predictions
 
@@ -68,6 +68,52 @@ class E-TEST: 9
 cost_min total: 218
 entries: 44
 predicted: 4, unpredicted: 40
+```
+
+**At G4, 2026-12-03T18:21:57Z**
+
+```text
+caught_by doc-check, source-read: 1
+caught_by human-read: 2
+caught_by human-read, sanity: 1
+caught_by reviewer: 19
+caught_by runtime: 3
+caught_by sanity: 6
+caught_by source-read: 9
+caught_by test: 4
+class E-API: 2
+class E-FACT: 7
+class E-MEAS: 8
+class E-PROC: 7
+class E-SPEC: 12
+class E-TEST: 9
+cost_min total: 228
+entries: 45
+predicted: 4, unpredicted: 41
+ledger-check: ok
+```
+
+**At G5, 2026-12-03T19:18:00Z**
+
+```text
+caught_by doc-check, source-read: 1
+caught_by human-read: 2
+caught_by human-read, sanity: 1
+caught_by reviewer: 19
+caught_by runtime: 3
+caught_by sanity: 6
+caught_by source-read: 9
+caught_by test: 4
+class E-API: 2
+class E-FACT: 7
+class E-MEAS: 8
+class E-PROC: 7
+class E-SPEC: 12
+class E-TEST: 9
+cost_min total: 228
+entries: 45
+predicted: 4, unpredicted: 41
+ledger-check: ok
 ```
 
 ## Entries
